@@ -6,12 +6,13 @@
   <title>Earning Reader — Developer Integration Guide (Firebase, Supabase &amp; Laravel / cPanel)</title>
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #f8fafc;
       --card: #ffffff;
       --text: #0f172a;
-      --muted: #475569;
+      --muted: #64748b;
       --border: #e2e8f0;
       --primary: #2563eb;
+      --primary-hover: #1d4ed8;
       --primary-soft: #eff6ff;
       --success: #059669;
       --success-soft: #ecfdf5;
@@ -22,107 +23,173 @@
       --fb: #ea580c;
       --sb: #059669;
       --lv: #dc2626;
+      --radius: 16px;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     * { box-sizing: border-box; }
+    
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.65;
+      line-height: 1.7;
     }
 
+    /* Header Animation & Styling */
     header {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: #ffffff;
-      padding: 36px 20px 28px;
-      border-bottom: 4px solid #3b82f6;
+      padding: 50px 20px 40px;
+      border-bottom: 5px solid #3b82f6;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.2) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: pulseGlow 8s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(1); opacity: 0.5; }
+      100% { transform: scale(1.2); opacity: 0.9; }
     }
 
     .container {
-      max-width: 1040px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 0 18px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 2;
     }
 
     header h1 {
-      margin: 0 0 8px;
-      font-size: clamp(22px, 3.4vw, 32px);
+      margin: 0 0 12px;
+      font-size: clamp(24px, 3.8vw, 36px);
       font-weight: 800;
+      letter-spacing: -0.5px;
+      animation: fadeInUp 0.6s ease-out;
     }
 
     header p {
       margin: 0;
       color: #cbd5e1;
-      font-size: 15px;
-      max-width: 780px;
+      font-size: 16px;
+      max-width: 820px;
+      animation: fadeInUp 0.8s ease-out;
     }
 
     .badges {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 16px;
+      gap: 10px;
+      margin-top: 20px;
+      animation: fadeInUp 1s ease-out;
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 12px;
+      padding: 6px 14px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.1);
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      transition: var(--transition);
+    }
+
+    .badge:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
     }
 
     main {
-      padding: 26px 0 60px;
+      padding: 30px 0 70px;
     }
 
+    /* Cards with Entrance Animation */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
-      margin-bottom: 20px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    .card:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 10px 30px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     h2 {
-      margin: 0 0 12px;
-      font-size: 20px;
+      margin: 0 0 16px;
+      font-size: 22px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
+      color: #0f172a;
     }
 
     h3 {
-      margin: 18px 0 8px;
-      font-size: 16px;
+      margin: 22px 0 10px;
+      font-size: 17px;
       color: #1e293b;
     }
 
-    p { margin: 8px 0; color: #334155; }
-    ul, ol { margin: 8px 0; padding-left: 22px; color: #334155; }
-    li { margin-bottom: 6px; }
+    p { margin: 10px 0; color: #334155; }
+    ul, ol { margin: 10px 0; padding-left: 24px; color: #334155; }
+    li { margin-bottom: 8px; }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
-      margin-top: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 20px;
+      margin-top: 16px;
     }
 
     .flow-box {
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 20px;
       background: #fafcff;
+      transition: var(--transition);
+    }
+
+    .flow-box:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(37, 99, 235, 0.06);
     }
 
     .flow-box.qr {
@@ -130,14 +197,18 @@
       border-color: #bbf7d0;
     }
 
+    .flow-box.qr:hover {
+      box-shadow: 0 6px 15px rgba(5, 150, 105, 0.06);
+    }
+
     .tag {
       display: inline-block;
-      padding: 3px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
     }
 
     .tag-blue { background: var(--primary-soft); color: var(--primary); }
@@ -146,104 +217,143 @@
     .tag-red { background: #fef2f2; color: var(--lv); }
 
     .callout {
-      padding: 13px 16px;
-      border-radius: 10px;
-      font-size: 14px;
-      margin: 14px 0;
+      padding: 16px 20px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      margin: 18px 0;
       border-left: 4px solid;
+      animation: fadeIn 0.5s ease-out;
     }
 
     .callout-info { background: var(--primary-soft); border-color: var(--primary); color: #1e3a8a; }
     .callout-success { background: var(--success-soft); border-color: var(--success); color: #065f46; }
     .callout-warn { background: var(--warn-soft); border-color: var(--warn); color: #92400e; }
 
+    /* Sticky Filter Tabs */
     .tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin: 18px 0;
+      margin: 24px 0 20px;
       position: sticky;
-      top: 10px;
-      z-index: 20;
-      background: rgba(244, 247, 251, 0.92);
-      backdrop-filter: blur(6px);
-      padding: 10px 0;
+      top: 15px;
+      z-index: 50;
+      background: rgba(248, 250, 252, 0.9);
+      backdrop-filter: blur(12px);
+      padding: 12px 0;
     }
 
     .tab-btn {
       border: 1px solid var(--border);
       background: #ffffff;
       color: var(--text);
-      padding: 10px 18px;
-      border-radius: 10px;
+      padding: 10px 20px;
+      border-radius: 12px;
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+      transition: var(--transition);
     }
 
-    .tab-btn:hover { border-color: var(--primary); }
+    .tab-btn:hover { 
+      border-color: var(--primary); 
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+
     .tab-btn.active {
       background: var(--primary);
       color: #ffffff;
       border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
     }
 
+    /* Code Snippets & Copy Button with Feedback Animation */
     .code-wrap {
       position: relative;
-      margin: 10px 0 14px;
+      margin: 14px 0 18px;
     }
 
     pre {
       margin: 0;
       background: var(--code-bg);
       color: var(--code-text);
-      padding: 16px;
-      padding-right: 76px;
-      border-radius: 10px;
+      padding: 18px;
+      padding-right: 80px;
+      border-radius: 12px;
       overflow-x: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13px;
-      line-height: 1.55;
+      font-size: 13.5px;
+      line-height: 1.6;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.3);
     }
 
     .copy-btn {
       position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(255, 255, 255, 0.14);
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 7px;
-      padding: 5px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 6px 12px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: var(--transition);
     }
 
-    .copy-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .copy-btn:hover { 
+      background: rgba(255, 255, 255, 0.25); 
+    }
+
+    .copy-btn.copied {
+      background: var(--success) !important;
+      border-color: var(--success);
+      transform: scale(1.05);
+    }
 
     code.inline {
       background: #e2e8f0;
       color: #0f172a;
-      padding: 2px 6px;
-      border-radius: 5px;
+      padding: 3px 7px;
+      border-radius: 6px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* Responsive Tables */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-top: 14px;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 10px;
       font-size: 14px;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 768px) {
+      table { white-space: normal; }
     }
 
     th, td {
-      border: 1px solid var(--border);
-      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
       text-align: left;
       vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
     }
 
     th {
@@ -252,15 +362,52 @@
       color: #1e293b;
     }
 
-    .provider-section.hidden { display: none; }
+    tr:hover td {
+      background: #fafcff;
+    }
+
+    .provider-section {
+      transition: all 0.4s ease;
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .provider-section.hidden { 
+      display: none; 
+      opacity: 0;
+      transform: scale(0.98);
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13.5px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      transition: var(--transition);
+      margin-top: 6px;
+    }
+
+    .btn-download:hover {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
 
     footer {
       text-align: center;
       color: var(--muted);
-      font-size: 13px;
-      padding: 16px;
+      font-size: 13.5px;
+      padding: 24px;
       border-top: 1px solid var(--border);
       background: #ffffff;
+      font-weight: 500;
     }
   </style>
 </head>
@@ -274,10 +421,10 @@
       <strong>Auto Payment (TrxID)</strong> এবং <strong>Bangla QR (Phone Number Match)</strong> — দুটি পেমেন্ট সিস্টেমই কানেক্ট করতে পারবেন।
     </p>
     <div class="badges">
-      <span class="badge">Auto Payment (bKash / Nagad / Upay / Bank)</span>
-      <span class="badge">Bangla QR (TallyPay / Bank QR — 3+4 Digit Match)</span>
-      <span class="badge">cPanel PHP / MySQL Ready</span>
-      <span class="badge">Global Double-Spend Lock</span>
+      <span class="badge">⚡ Auto Payment (bKash / Nagad / Upay / Bank)</span>
+      <span class="badge">🎯 Bangla QR (TallyPay / Bank QR — 3+4 Digit Match)</span>
+      <span class="badge">🛠️ cPanel PHP / MySQL Ready</span>
+      <span class="badge">🔒 Global Double-Spend Lock</span>
     </div>
   </div>
 </header>
@@ -290,36 +437,38 @@
     <p>
       কাজ শেষে ডেভলপারকে অ্যাপ মালিকের কাছে নিচের তথ্যগুলো দিতে হবে—অ্যাপের <strong>Settings → নতুন প্রজেক্ট</strong>-এ বসালেই কানেক্ট হয়ে যাবে:
     </p>
-    <table>
-      <thead>
-        <tr>
-          <th>প্রোভাইডার</th>
-          <th>১. Database / API URL (বাধ্যতামূলক)</th>
-          <th>২. API Key / Bearer Token</th>
-          <th>৩. Reader Key</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Firebase</strong></td>
-          <td>Realtime Database URL<br /><code class="inline">https://xxxx-default-rtdb.firebaseio.com</code></td>
-          <td>দরকার নেই</td>
-          <td><strong>বাধ্যতামূলক</strong><br />এডমিন থেকে তৈরি একটি গোপন কী (যেমন: <code class="inline">SITE1-KEY-99</code>)</td>
-        </tr>
-        <tr>
-          <td><strong>Supabase / Lovable</strong></td>
-          <td>Supabase Project URL<br /><code class="inline">https://xxxx.supabase.co</code></td>
-          <td><strong>Supabase Anon / API Key</strong><br />(<code class="inline">eyJhbGciOi...</code>)</td>
-          <td><strong>Reader Key</strong> (<code class="inline">x-reader-key</code> ও কলামে যায়; API Key বা Reader Key অন্তত ১টি দিতে হবে)</td>
-        </tr>
-        <tr>
-          <td><strong>Laravel / cPanel (PHP + MySQL)</strong></td>
-          <td>API Base URL অথবা Payments URL<br /><code class="inline">https://yoursite.com/api</code></td>
-          <td><strong>API Bearer Token</strong> (ঐচ্ছিক — সিকিউরিটির জন্য রাখলে অ্যাপ <code class="inline">Authorization: Bearer ...</code> পাঠাবে)</td>
-          <td><strong>Reader Key</strong> (<code class="inline">x-reader-key</code> হেডার ও JSON-এ যাবে; অন্তত Token বা Key একটি দিতে হবে)</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>প্রোভাইডার</th>
+            <th>১. Database / API URL (বাধ্যতামূলক)</th>
+            <th>২. API Key / Bearer Token</th>
+            <th>৩. Reader Key</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Firebase</strong></td>
+            <td>Realtime Database URL<br /><code class="inline">https://xxxx-default-rtdb.firebaseio.com</code></td>
+            <td>দরকার নেই</td>
+            <td><strong>বাধ্যতামূলক</strong><br />এডমিন থেকে তৈরি একটি গোপন কী (যেমন: <code class="inline">SITE1-KEY-99</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Supabase / Lovable</strong></td>
+            <td>Supabase Project URL<br /><code class="inline">https://xxxx.supabase.co</code></td>
+            <td><strong>Supabase Anon / API Key</strong><br />(<code class="inline">eyJhbGciOi...</code>)</td>
+            <td><strong>Reader Key</strong> (<code class="inline">x-reader-key</code> ও কলামে যায়; API Key বা Reader Key অন্তত ১টি দিতে হবে)</td>
+          </tr>
+          <tr>
+            <td><strong>Laravel / cPanel (PHP + MySQL)</strong></td>
+            <td>API Base URL অথবা Payments URL<br /><code class="inline">https://yoursite.com/api</code></td>
+            <td><strong>API Bearer Token</strong> (ঐচ্ছিক — সিকিউরিটির জন্য রাখলে অ্যাপ <code class="inline">Authorization: Bearer ...</code> পাঠাবে)</td>
+            <td><strong>Reader Key</strong> (<code class="inline">x-reader-key</code> হেডার ও JSON-এ যাবে; অন্তত Token বা Key একটি দিতে হবে)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <div class="callout callout-success">
       <strong>cPanel MySQL ডাটাবেজে কি চলবে?</strong> হ্যাঁ, শতভাগ চলবে! আপনার সাইট যদি cPanel হোস্টিংয়ে <strong>Laravel, Core PHP, CodeIgniter বা WordPress (MySQL/MariaDB)</strong> দিয়ে তৈরি হয়, তবে অ্যাপ সরাসরি MySQL পোর্টে কানেক্ট করবে না (কারণ তা নিরাপদ নয়)—বরং ডেভলপার cPanel ডোমেইনে নিচের ৪টি ছোট API রুট তৈরি করে MySQL-এর সাথে যুক্ত করবে এবং আপনাকে শুধু <strong>API URL + Reader Key (+ ঐচ্ছিক Bearer Token)</strong> দেবে।
     </div>
@@ -371,10 +520,10 @@
 
   <!-- FILTER TABS -->
   <div class="tabs" role="tablist">
-    <button class="tab-btn active" onclick="filterProvider('all', this)">সব প্রোভাইডার</button>
-    <button class="tab-btn" onclick="filterProvider('firebase', this)">Firebase</button>
-    <button class="tab-btn" onclick="filterProvider('supabase', this)">Supabase</button>
-    <button class="tab-btn" onclick="filterProvider('laravel', this)">Laravel / cPanel</button>
+    <button class="tab-btn active" onclick="filterProvider('all', this)">🌐 সব প্রোভাইডার</button>
+    <button class="tab-btn" onclick="filterProvider('firebase', this)">🔥 Firebase</button>
+    <button class="tab-btn" onclick="filterProvider('supabase', this)">⚡ Supabase</button>
+    <button class="tab-btn" onclick="filterProvider('laravel', this)">🛠️ Laravel / cPanel</button>
   </div>
 
   <!-- PROVIDER 1: FIREBASE -->
@@ -448,6 +597,10 @@
 // "already_used" -> এই পেমেন্ট আগেই ভেরিফাই হয়ে গেছে
 // "not_matched"  -> প্রজেক্টের SIM বা Method ফিল্টার মেলেনি
 // "invalid_key"  -> readerKey মেলেনি</pre>
+    </div>
+
+    <div class="callout callout-info">
+      <strong>Firestore (<code class="inline">deposits/dep-{trxId}</code>) ব্যবহারকারীদের জন্য জরুরি:</strong> ওয়েবসাইটে কোনো ডিপোজিট Firestore-এ <code class="inline">status: "approved"</code> করলে অবশ্যই সাথে Realtime Database-এর <code class="inline">payments/{trxId}</code>-তেও <code class="inline">used: true</code> ও <code class="inline">status: "approved"</code> আপডেট করবেন—নাহলে Firestore প্রাইভেট রুলস (<code class="inline">request.auth != null</code>) থাকলে রিডার অ্যাপ স্ট্যাটাস পড়তে পারবে না। (Firestore পাবলিক রিড থাকলে অ্যাপ অটোমেটিক <code class="inline">deposits/dep-{trxId}</code> থেকেই ধরে নেবে।)
     </div>
   </section>
 
@@ -537,7 +690,9 @@ values ('01700000000', 'YOUR_READER_KEY', 'pending');</pre>
     </p>
 
     <div class="callout callout-info">
-      <strong>cPanel / PHP-MySQL ডেভলপারদের জন্য:</strong> আপনার সফটওয়্যার যদি Laravel ছাড়া সাধারণ PHP বা CodeIgniter-এ (cPanel phpMyAdmin / MySQL) চলে, তবুও একইভাবে কাজ করবে! নিচের SQL দিয়ে MySQL-এ ২টি টেবিল বানিয়ে cPanel ডোমেইনে এই ৪টি JSON API লিংক (যেমন <code class="inline">https://yourdomain.com/api/payments</code> ও <code class="inline">/api/reader-requests</code>) তৈরি করলেই চলবে।
+      <strong>cPanel / PHP-MySQL ডেভলপারদের জন্য:</strong> আপনার সফটওয়্যার যদি Laravel ছাড়া সাধারণ PHP বা CodeIgniter-এ (cPanel phpMyAdmin / MySQL) চলে, তবুও একইভাবে কাজ করবে! আমরা আপনার ডেভলপারদের জন্য একটি সম্পূর্ণ রেডিমেড cPanel PHP Webhook ফাইল (<code class="inline">cpanel-webhook-example.php</code>) তৈরি করে দিয়েছি—যা সরাসরি cPanel-এ আপলোড করে MySQL ডাটাবেজ কানেক্ট করলেই কাজ করা শুরু করবে।
+      <br /><br />
+      <a href="cpanel-webhook-example.php" download class="btn-download">📥 cPanel PHP Script ডাউনলোড করুন</a>
     </div>
 
     <h3>০. cPanel MySQL (phpMyAdmin) টেবিল SQL (ঐচ্ছিক — না থাকলে রান করুন)</h3>
@@ -577,37 +732,39 @@ CREATE TABLE IF NOT EXISTS reader_requests (
     </div>
 
     <h3>১. প্রয়োজনীয় ৪টি API Endpoint (<code class="inline">routes/api.php</code>)</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Method &amp; Route</th>
-          <th>কাজ</th>
-          <th>Payload / Response</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><code class="inline">POST /api/payments</code></td>
-          <td>অ্যাপে নতুন SMS/Notification এলে এই রুটে পাঠায়</td>
-          <td><code class="inline">{ trx_id, amount, sender, method, sim_slot, reader_key, source, raw_text, used }</code></td>
-        </tr>
-        <tr>
-          <td><code class="inline">GET /api/payments?trx_ids=A,B</code><br /><code class="inline">PATCH /api/payments/{trx_id}</code></td>
-          <td>পেন্ডিং পেমেন্টের <code class="inline">used</code> স্ট্যাটাস সিঙ্ক ও গ্লোবাল লক করার জন্য</td>
-          <td>GET-এ Array বা <code class="inline">{ data: [{ trx_id, used }] }</code>; PATCH-এ <code class="inline">{ used: true, claimed_by }</code></td>
-        </tr>
-        <tr>
-          <td><code class="inline">GET /api/reader-requests?status=pending</code></td>
-          <td>ওয়েবসাইটের ভেরিফিকেশন রিকোয়েস্টগুলো অ্যাপ এখান থেকে পড়ে</td>
-          <td>Array অথবা <code class="inline">{ "data": [ ... ] }</code> (নিচের JSON দেখুন)</td>
-        </tr>
-        <tr>
-          <td><code class="inline">POST /api/reader-requests</code></td>
-          <td>ভেরিফিকেশনের পর অ্যাপ ফলাফল এখানে ফেরত পাঠায়</td>
-          <td><code class="inline">{ id, trx_id, amount, sender, method, sim_slot, reader_key, status, found, used, claimed_by }</code></td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Method &amp; Route</th>
+            <th>কাজ</th>
+            <th>Payload / Response</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="inline">POST /api/payments</code></td>
+            <td>অ্যাপে নতুন SMS/Notification এলে এই রুটে পাঠায়</td>
+            <td><code class="inline">{ trx_id, amount, sender, method, sim_slot, reader_key, source, raw_text, used }</code></td>
+          </tr>
+          <tr>
+            <td><code class="inline">GET /api/payments?trx_ids=A,B</code><br /><code class="inline">PATCH /api/payments/{trx_id}</code></td>
+            <td>পেন্ডিং পেমেন্টের <code class="inline">used</code> স্ট্যাটাস সিঙ্ক ও গ্লোবাল লক করার জন্য</td>
+            <td>GET-এ Array বা <code class="inline">{ data: [{ trx_id, used }] }</code>; PATCH-এ <code class="inline">{ used: true, claimed_by }</code></td>
+          </tr>
+          <tr>
+            <td><code class="inline">GET /api/reader-requests?status=pending</code></td>
+            <td>ওয়েবসাইটের ভেরিফিকেশন রিকোয়েস্টগুলো অ্যাপ এখান থেকে পড়ে</td>
+            <td>Array অথবা <code class="inline">{ "data": [ ... ] }</code> (নিচের JSON দেখুন)</td>
+          </tr>
+          <tr>
+            <td><code class="inline">POST /api/reader-requests</code></td>
+            <td>ভেরিফিকেশনের পর অ্যাপ ফলাফল এখানে ফেরত পাঠায়</td>
+            <td><code class="inline">{ id, trx_id, amount, sender, method, sim_slot, reader_key, status, found, used, claimed_by }</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <h3>২. Laravel <code class="inline">GET /api/reader-requests?status=pending</code> থেকে যা রিটার্ন করবেন</h3>
     <div class="code-wrap">
@@ -655,54 +812,57 @@ CREATE TABLE IF NOT EXISTS reader_requests (
   <!-- STATUS REFERENCE -->
   <section class="card">
     <h2>সব প্রোভাইডারে Status কোডের অর্থ</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Status</th>
-          <th>অর্থ</th>
-          <th>ওয়েবসাইটের করণীয়</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><code class="inline">verified</code></td>
-          <td>পেমেন্ট ম্যাচ করেছে এবং গ্লোবালি লক (<code class="inline">used = true</code>) হয়েছে</td>
-          <td>প্রাপ্ত <code class="inline">amount</code> ইউজারের অ্যাকাউন্টে যোগ করুন</td>
-        </tr>
-        <tr>
-          <td><code class="inline">already_used</code></td>
-          <td>এই পেমেন্টটি ইতিমধ্যেই একবার ব্যবহৃত হয়েছে</td>
-          <td>পেমেন্ট বাতিল করুন ও ইউজারকে সতর্ক বার্তা দেখান</td>
-        </tr>
-        <tr>
-          <td><code class="inline">not_found</code></td>
-          <td>পেমেন্টটি এখনো অ্যাপে আসেনি (অথবা নাম্বার/TrxID ভুল)</td>
-          <td>কয়েক সেকেন্ড অপেক্ষা করে আবার চেক করুন বা পেন্ডিং রাখুন</td>
-        </tr>
-        <tr>
-          <td><code class="inline">not_matched</code></td>
-          <td>প্রজেক্টের SIM (SIM 1/2) বা Method ফিল্টার মেলেনি</td>
-          <td>অ্যাডমিন সেটিংস ও সিম/মেথড কনফিগারেশন চেক করুন</td>
-        </tr>
-        <tr>
-          <td><code class="inline">invalid_key</code></td>
-          <td>রিকোয়েস্টের <code class="inline">readerKey</code> অ্যাপের কী-এর সাথে মেলেনি</td>
-          <td>অ্যাপ ও ডাটাবেসের <code class="inline">readerKey</code> মিলিয়ে নিন</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>অর্থ</th>
+            <th>ওয়েবসাইটের করণীয়</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="inline">verified</code></td>
+            <td>পেমেন্ট ম্যাচ করেছে এবং গ্লোবালি লক (<code class="inline">used = true</code>) হয়েছে</td>
+            <td>প্রাপ্ত <code class="inline">amount</code> ইউজারের অ্যাকাউন্টে যোগ করুন</td>
+          </tr>
+          <tr>
+            <td><code class="inline">already_used</code></td>
+            <td>এই পেমেন্টটি ইতিমধ্যেই একবার ব্যবহৃত হয়েছে</td>
+            <td>পেমেন্ট বাতিল করুন ও ইউজারকে সতর্ক বার্তা দেখান</td>
+          </tr>
+          <tr>
+            <td><code class="inline">not_found</code></td>
+            <td>পেমেন্টটি এখনো অ্যাপে আসেনি (অথবা নাম্বার/TrxID ভুল)</td>
+            <td>কয়েক সেকেন্ড অপেক্ষা করে আবার চেক করুন বা পেন্ডিং রাখুন</td>
+          </tr>
+          <tr>
+            <td><code class="inline">not_matched</code></td>
+            <td>প্রজেক্টের SIM (SIM 1/2) বা Method ফিল্টার মেলেনি</td>
+            <td>অ্যাডমিন সেটিংস ও সিম/মেথড কনফিগারেশন চেক করুন</td>
+          </tr>
+          <tr>
+            <td><code class="inline">invalid_key</code></td>
+            <td>রিকোয়েস্টের <code class="inline">readerKey</code> অ্যাপের কী-এর সাথে মেলেনি</td>
+            <td>অ্যাপ ও ডাটাবেসের <code class="inline">readerKey</code> মিলিয়ে নিন</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
 </main>
 
 <footer>
-  Earning Reader API Integration Guide &bull; Firebase &bull; Supabase &bull; Laravel
+  Earning Reader API Integration Guide &bull; Firebase &bull; Supabase &bull; Laravel &bull; cPanel
 </footer>
 
 <script>
   function filterProvider(provider, btn) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    
     document.querySelectorAll('.provider-section').forEach(sec => {
       if (provider === 'all' || sec.dataset.provider === provider) {
         sec.classList.remove('hidden');
@@ -715,9 +875,12 @@ CREATE TABLE IF NOT EXISTS reader_requests (
   function copyCode(btn) {
     const pre = btn.nextElementSibling;
     navigator.clipboard.writeText(pre.innerText).then(() => {
-      const old = btn.innerText;
-      btn.innerText = 'Copied!';
-      setTimeout(() => { btn.innerText = old; }, 1400);
+      btn.innerText = 'Copied! ✨';
+      btn.classList.add('copied');
+      setTimeout(() => { 
+        btn.innerText = 'Copy'; 
+        btn.classList.remove('copied');
+      }, 1500);
     });
   }
 </script>
