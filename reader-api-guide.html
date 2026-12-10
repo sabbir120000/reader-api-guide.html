@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Earning Reader — Developer Integration Guide (Firebase, Supabase & Laravel)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --fb: #ea580c;
+      --sb: #059669;
+      --lv: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 36px 20px 28px;
+      border-bottom: 4px solid #3b82f6;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3.4vw, 32px);
+      font-weight: 800;
+    }
+
+    header p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 15px;
+      max-width: 780px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    main {
+      padding: 26px 0 60px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 16px;
+      color: #1e293b;
+    }
+
+    p { margin: 8px 0; color: #334155; }
+    ul, ol { margin: 8px 0; padding-left: 22px; color: #334155; }
+    li { margin-bottom: 6px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .flow-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fafcff;
+    }
+
+    .flow-box.qr {
+      background: #f6fef9;
+      border-color: #bbf7d0;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .tag-blue { background: var(--primary-soft); color: var(--primary); }
+    .tag-green { background: var(--success-soft); color: var(--success); }
+    .tag-orange { background: #fff7ed; color: var(--fb); }
+    .tag-red { background: #fef2f2; color: var(--lv); }
+
+    .callout {
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin: 14px 0;
+      border-left: 4px solid;
+    }
+
+    .callout-info { background: var(--primary-soft); border-color: var(--primary); color: #1e3a8a; }
+    .callout-success { background: var(--success-soft); border-color: var(--success); color: #065f46; }
+    .callout-warn { background: var(--warn-soft); border-color: var(--warn); color: #92400e; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      background: rgba(244, 247, 251, 0.92);
+      backdrop-filter: blur(6px);
+      padding: 10px 0;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { border-color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .code-wrap {
+      position: relative;
+      margin: 10px 0 14px;
+    }
+
+    pre {
+      margin: 0;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 16px;
+      padding-right: 76px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.24); }
+
+    code.inline {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .provider-section.hidden { display: none; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>Earning Reader — Backend &amp; Payment Verification Guide</h1>
+    <p>
+      এই গাইড অনুযায়ী <strong>Firebase</strong>, <strong>Supabase</strong> এবং <strong>Laravel</strong> ডেভলপাররা ওয়েবসাইট/অ্যাডমিন প্যানেল থেকে
+      <strong>Auto Payment (TrxID)</strong> এবং <strong>Bangla QR (Phone Number Match)</strong> — দুটি পেমেন্ট সিস্টেমই কানেক্ট করতে পারবেন।
+    </p>
+    <div class="badges">
+      <span class="badge">Auto Payment (bKash / Nagad / Upay / Bank)</span>
+      <span class="badge">Bangla QR (TallyPay / Bank QR — 3+4 Digit Match)</span>
+      <span class="badge">Global Double-Spend Lock</span>
+      <span class="badge">Offline Store &amp; Auto Sync</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- SECTION 1: TWO PAYMENT SYSTEMS -->
+  <section class="card">
+    <h2>ওয়েবসাইটে ২টি পেমেন্ট সিস্টেম যেভাবে কাজ করবে</h2>
+    <p>
+      রিডার অ্যাপ ফোনের SMS ও অফিশিয়াল নোটিফিকেশন পড়ে লোকালে সেভ রাখে এবং অনলাইন থাকলে সব কানেক্টেড ডাটাবেস থেকে রিকোয়েস্ট রিসিভ করে।
+      ডেভলপাররা ওয়েবসাইটে নিচের **২টি আলাদা পেমেন্ট অপশন** রাখবেন:
+    </p>
+
+    <div class="grid-2">
+      <div class="flow-box">
+        <span class="tag tag-blue">System 1: Auto Payment</span>
+        <h3>Cash Out / Send Money / Bank Transfer</h3>
+        <ol>
+          <li>ইউজার পেমেন্ট করে ওয়েবসাইটে তার <strong>TrxID</strong> (যেমন: <code class="inline">SAMPLE_TRX_01</code>) দেবে।</li>
+          <li>ব্যাকএন্ড/অ্যাডমিন রিকোয়েস্ট পাঠাবে: <code class="inline">trxId</code> সহ।</li>
+          <li>রিডার অ্যাপ ম্যাচ পেলে পেমেন্টটি <code class="inline">used: true</code> লক করে দিবে এবং <code class="inline">amount</code>, <code class="inline">sender</code>, <code class="inline">method</code>, <code class="inline">status: "verified"</code> ফেরত পাঠাবে।</li>
+          <li>ওয়েবসাইট সেই <code class="inline">amount</code> দেখে ইউজারের পেমেন্ট ভেরিফাই/অ্যাড করবে।</li>
+        </ol>
+      </div>
+
+      <div class="flow-box qr">
+        <span class="tag tag-green">System 2: Bangla QR Payment</span>
+        <h3>TallyPay QR / Bank QR / Cross-App QR</h3>
+        <ol>
+          <li>ইউজার যেকোনো অ্যাপ (যেমন bKash/Nagad/Bank) থেকে QR স্ক্যান করে পেমেন্ট করবে — এখানে TrxID ভিন্ন হয়, তাই ইউজারের কাছ থেকে <strong>TrxID বা Amount নেওয়ার দরকার নেই</strong>।</li>
+          <li>ইউজার শুধু তার <strong>সম্পূর্ণ ১১ ডিজিটের মোবাইল নাম্বার</strong> (যেমন: <code class="inline">01700000000</code>) ওয়েবসাইটে দেবে।</li>
+          <li>ব্যাংক/ট্যালিপে SMS-এ নাম্বার মাস্কড (<code class="inline">017***0000</code>) থাকলেও অ্যাপ <strong>প্রথম ৩ ডিজিট (017) + শেষ ৪ ডিজিট (0000)</strong> মিলিয়ে সঠিক পেমেন্টটি খুঁজে বের করে <code class="inline">used: true</code> লক করবে।</li>
+          <li>অ্যাপ আসল <code class="inline">amount</code>, <code class="inline">sender</code> ও <code class="inline">trxId</code> ফেরত পাঠাবে — ওয়েবসাইট সরাসরি ওই <code class="inline">amount</code> ইউজারের অ্যাকাউন্টে যোগ করে দিবে।</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="callout callout-info">
+      <strong>ফিল্ড নামের নমনীয়তা (No Field Conflict):</strong> অনেক প্রোভাইডার/ডেভলপার আলাদা ফিল্ড নাম ব্যবহার করেন — তাই অ্যাপ রিকোয়েস্টে নিচের যেকোনো ফিল্ড নামই অটোমেটিক গ্রহণ করে:
+      <br />• নাম্বারের জন্য: <code class="inline">phone</code>, <code class="inline">number</code>, <code class="inline">mobile</code>, <code class="inline">phoneNumber</code>, <code class="inline">phone_number</code>, <code class="inline">mobileNumber</code>, <code class="inline">customerPhone</code>, <code class="inline">last4</code>, <code class="inline">sender</code> (এমনকি ১১ ডিজিটের নাম্বার বা ৪ ডিজিট <code class="inline">trxId</code> / <code class="inline">trx_id</code>-তে পাঠালেও কাজ করবে!)
+      <br />• ট্রানজেকশন আইডির জন্য: <code class="inline">trxId</code> অথবা <code class="inline">trx_id</code>
+      <br />• রিডার কী-এর জন্য: <code class="inline">readerKey</code> অথবা <code class="inline">reader_key</code>
+    </div>
+
+    <div class="callout callout-success">
+      <strong>এক সাথে ৩-৪টি ডাটাবেস কানেক্ট থাকলেও ডাবল-ইউজ হবে না:</strong> যেকোনো একটি ডাটাবেস থেকে একটি পেমেন্ট <code class="inline">verified</code> হওয়ার সাথে সাথেই অ্যাপ লোকাল স্টোর এবং কানেক্টেড বাকি সব ডাটাবেসে (Firebase, Supabase, Laravel) ওই পেমেন্টটিকে <code class="inline">used: true</code> করে লক করে দেয়।
+    </div>
+  </section>
+
+  <!-- FILTER TABS -->
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" onclick="filterProvider('all', this)">সব প্রোভাইডার</button>
+    <button class="tab-btn" onclick="filterProvider('firebase', this)">Firebase</button>
+    <button class="tab-btn" onclick="filterProvider('supabase', this)">Supabase</button>
+    <button class="tab-btn" onclick="filterProvider('laravel', this)">Laravel</button>
+  </div>
+
+  <!-- PROVIDER 1: FIREBASE -->
+  <section class="card provider-section" data-provider="firebase">
+    <h2><span class="tag tag-orange">Provider 1</span> Firebase Realtime Database</h2>
+    <p>
+      <strong>অ্যাপ সেটআপ:</strong> Firebase Realtime Database URL এবং একটি <code class="inline">readerKey</code> অ্যাপের Settings-এ যোগ করতে হবে।
+    </p>
+
+    <h3>১. অ্যাপ অনলাইন/অফলাইন স্ট্যাটাস চেক (Live Presence)</h3>
+    <p>অ্যাপ অনলাইনে থাকলে অটোমেটিক <code class="inline">reader_status/{readerKey}</code> নোড আপডেট রাখে এবং ইন্টারনেট চলে গেলে <code class="inline">online: false</code> হয়ে যায়:</p>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>{
+  "reader_status": {
+    "YOUR_READER_KEY": {
+      "readerKey": "YOUR_READER_KEY",
+      "projectName": "My Site",
+      "online": true,
+      "lastSeen": 1765000000000
+    }
+  }
+}</pre>
+    </div>
+
+    <h3>২. ওয়েবসাইট যেভাবে ভেরিফিকেশন রিকোয়েস্ট পাঠাবে (<code class="inline">reader_requests/{requestId}</code>)</h3>
+    <p><strong>System 1 — Auto Payment (TrxID দিয়ে):</strong></p>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>{
+  "trxId": "TXN8A9B2C1",
+  "readerKey": "YOUR_READER_KEY",
+  "status": "pending"
+}</pre>
+    </div>
+
+    <p><strong>System 2 — Bangla QR (ইউজারের ১১ ডিজিট নাম্বার দিয়ে ৩+৪ ম্যাচ):</strong></p>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>{
+  "phone": "01700000000",
+  "readerKey": "YOUR_READER_KEY",
+  "status": "pending"
+}</pre>
+    </div>
+    <p class="callout callout-warn">
+      ঐচ্ছিক: যদি শুধু শেষ ৪ ডিজিট থাকে তবে <code class="inline">"last4": "0000"</code> পাঠানো যাবে, অথবা নিশ্চিত অ্যামাউন্ট সহ পাঠাতে চাইলে <code class="inline">"amount": 100</code> যোগ করা যাবে। নাম্বার <code class="inline">01700000000</code> দিলে অ্যাপ <code class="inline">017</code> + <code class="inline">0000</code> দুটোই চেক করবে।
+    </p>
+
+    <h3>৩. অ্যাপ যে রেসপন্স পাঠাবে (একই নোডে আপডেট হবে)</h3>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>// ভেরিফাই সফল হলে:
+{
+  "trxId": "QR7X5M2K9",
+  "amount": 100.0,
+  "sender": "017***0000",
+  "senderLast4": "0000",
+  "method": "tallykhata",
+  "simSlot": 2,
+  "readerKey": "YOUR_READER_KEY",
+  "status": "verified",
+  "found": true,
+  "used": true,
+  "claimedBy": "My Site",
+  "verifiedAt": 1765000005000
+}
+
+// ব্যর্থ হলে status হবে:
+// "not_found"    -> এখনো SMS/Notification অ্যাপে আসেনি
+// "already_used" -> এই পেমেন্ট আগেই ভেরিফাই হয়ে গেছে
+// "not_matched"  -> প্রজেক্টের SIM বা Method ফিল্টার মেলেনি
+// "invalid_key"  -> readerKey মেলেনি</pre>
+    </div>
+  </section>
+
+  <!-- PROVIDER 2: SUPABASE -->
+  <section class="card provider-section" data-provider="supabase">
+    <h2><span class="tag tag-green">Provider 2</span> Supabase (PostgreSQL REST API)</h2>
+    <p>
+      <strong>অ্যাপ সেটআপ:</strong> Supabase Project URL (<code class="inline">https://xxxx.supabase.co</code>), API Key এবং <code class="inline">readerKey</code> অ্যাপে বসাতে হবে।
+    </p>
+
+    <h3>১. ডাটাবেস টেবিল SQL (Supabase SQL Editor-এ রান করুন)</h3>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>create table if not exists payments (
+  trx_id text primary key,
+  amount numeric,
+  sender text,
+  method text,
+  sim_slot int,
+  reader_key text,
+  source text,
+  raw_text text,
+  used boolean default false,
+  created_at timestamptz default now()
+);
+
+create table if not exists reader_requests (
+  id bigint generated by default as identity primary key,
+  trx_id text,
+  phone text,
+  last4 text,
+  amount numeric,
+  sender text,
+  method text,
+  sim_slot int,
+  reader_key text,
+  status text default 'pending',
+  found boolean default false,
+  used boolean default false,
+  claimed_by text,
+  message text,
+  created_at timestamptz default now()
+);</pre>
+    </div>
+
+    <h3>২. ওয়েবসাইট যেভাবে রিকোয়েস্ট পাঠাবে (<code class="inline">reader_requests</code> টেবিলে Insert)</h3>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>-- System 1: Auto Payment (TrxID)
+insert into reader_requests (trx_id, reader_key, status)
+values ('TXN8A9B2C1', 'YOUR_READER_KEY', 'pending');
+
+-- System 2: Bangla QR (11-digit phone -> 3+4 digit match)
+insert into reader_requests (phone, reader_key, status)
+values ('01700000000', 'YOUR_READER_KEY', 'pending');</pre>
+    </div>
+
+    <h3>৩. অ্যাপ কীভাবে ভেরিফাই করে রেসপন্স দেবে</h3>
+    <ul>
+      <li>অ্যাপ প্রতি কয়েক সেকেন্ডে <code class="inline">GET /rest/v1/reader_requests?status=eq.pending&amp;limit=20</code> চেক করে।</li>
+      <li>ম্যাচ পাওয়া গেলে <code class="inline">PATCH /rest/v1/reader_requests?id=eq.{id}</code> দিয়ে নিচের ডাটা আপডেট করে দেয় এবং <code class="inline">payments</code> টেবিলেও <code class="inline">used = true</code> সহ সেভ করে:</li>
+    </ul>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>{
+  "trx_id": "QR7X5M2K9",
+  "amount": 100.0,
+  "sender": "017***0000",
+  "method": "tallykhata",
+  "sim_slot": 2,
+  "status": "verified",
+  "found": true,
+  "used": true,
+  "claimed_by": "My Site"
+}</pre>
+    </div>
+    <p>ওয়েবসাইট ওই <code class="inline">id</code>-র রো-তে <code class="inline">status = 'verified'</code> এবং <code class="inline">used = true</code> দেখলেই প্রাপ্ত <code class="inline">amount</code> অনুযায়ী ইউজারের ব্যালেন্স যোগ করবে।</p>
+  </section>
+
+  <!-- PROVIDER 3: LARAVEL -->
+  <section class="card provider-section" data-provider="laravel">
+    <h2><span class="tag tag-red">Provider 3</span> Laravel (Custom REST API)</h2>
+    <p>
+      <strong>অ্যাপ সেটআপ:</strong> Base URL হিসেবে <code class="inline">https://yourdomain.com/api</code>, Bearer Token (API Key), এবং Reader Key সেট করতে হবে।
+      অ্যাপ প্রতিটি API কলে <code class="inline">Authorization: Bearer {API_KEY}</code> এবং <code class="inline">x-reader-key: {READER_KEY}</code> হেডার পাঠায়।
+    </p>
+
+    <h3>১. প্রয়োজনীয় ৪টি API Endpoint (<code class="inline">routes/api.php</code>)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Method &amp; Route</th>
+          <th>কাজ</th>
+          <th>Payload / Response</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="inline">POST /api/payments</code></td>
+          <td>অ্যাপে নতুন SMS/Notification এলে এই রুটে পাঠায়</td>
+          <td><code class="inline">{ trx_id, amount, sender, method, sim_slot, reader_key, source, raw_text, used }</code></td>
+        </tr>
+        <tr>
+          <td><code class="inline">GET /api/payments?trx_ids=A,B</code><br /><code class="inline">PATCH /api/payments/{trx_id}</code></td>
+          <td>পেন্ডিং পেমেন্টের <code class="inline">used</code> স্ট্যাটাস সিঙ্ক ও গ্লোবাল লক করার জন্য</td>
+          <td>GET-এ Array বা <code class="inline">{ data: [{ trx_id, used }] }</code>; PATCH-এ <code class="inline">{ used: true, claimed_by }</code></td>
+        </tr>
+        <tr>
+          <td><code class="inline">GET /api/reader-requests?status=pending</code></td>
+          <td>ওয়েবসাইটের ভেরিফিকেশন রিকোয়েস্টগুলো অ্যাপ এখান থেকে পড়ে</td>
+          <td>Array অথবা <code class="inline">{ "data": [ ... ] }</code> (নিচের JSON দেখুন)</td>
+        </tr>
+        <tr>
+          <td><code class="inline">POST /api/reader-requests</code></td>
+          <td>ভেরিফিকেশনের পর অ্যাপ ফলাফল এখানে ফেরত পাঠায়</td>
+          <td><code class="inline">{ id, trx_id, amount, sender, method, sim_slot, reader_key, status, found, used, claimed_by }</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>২. Laravel <code class="inline">GET /api/reader-requests?status=pending</code> থেকে যা রিটার্ন করবেন</h3>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>{
+  "data": [
+    {
+      "id": 101,
+      "trx_id": "TXN8A9B2C1",
+      "reader_key": "YOUR_READER_KEY",
+      "status": "pending"
+    },
+    {
+      "id": 102,
+      "phone": "01700000000",
+      "reader_key": "YOUR_READER_KEY",
+      "status": "pending"
+    }
+  ]
+}</pre>
+    </div>
+
+    <h3>৩. অ্যাপ <code class="inline">POST /api/reader-requests</code>-এ যে উত্তর পাঠাবে</h3>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>{
+  "id": 102,
+  "trx_id": "QR7X5M2K9",
+  "amount": 100.0,
+  "sender": "017***0000",
+  "method": "tallykhata",
+  "sim_slot": 2,
+  "reader_key": "YOUR_READER_KEY",
+  "status": "verified",
+  "found": true,
+  "used": true,
+  "claimed_by": "My Site"
+}</pre>
+    </div>
+    <p>
+      কন্ট্রোলার <code class="inline">id</code> দিয়ে রিকোয়েস্টটি খুঁজে আপডেট করবে। যদি <code class="inline">status === "verified"</code> ও <code class="inline">used === true</code> হয়, তবে অ্যাপ থেকে আসা <code class="inline">amount</code> অনুযায়ী ইউজারের ব্যালেন্স যোগ হবে। ব্যর্থ হলে <code class="inline">status</code> আসবে <code class="inline">"not_found"</code>, <code class="inline">"already_used"</code>, বা <code class="inline">"not_matched"</code>।
+    </p>
+  </section>
+
+  <!-- STATUS REFERENCE -->
+  <section class="card">
+    <h2>সব প্রোভাইডারে Status কোডের অর্থ</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Status</th>
+          <th>অর্থ</th>
+          <th>ওয়েবসাইটের করণীয়</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="inline">verified</code></td>
+          <td>পেমেন্ট ম্যাচ করেছে এবং গ্লোবালি লক (<code class="inline">used = true</code>) হয়েছে</td>
+          <td>প্রাপ্ত <code class="inline">amount</code> ইউজারের অ্যাকাউন্টে যোগ করুন</td>
+        </tr>
+        <tr>
+          <td><code class="inline">already_used</code></td>
+          <td>এই পেমেন্টটি ইতিমধ্যেই একবার ব্যবহৃত হয়েছে</td>
+          <td>পেমেন্ট বাতিল করুন ও ইউজারকে সতর্ক বার্তা দেখান</td>
+        </tr>
+        <tr>
+          <td><code class="inline">not_found</code></td>
+          <td>পেমেন্টটি এখনো অ্যাপে আসেনি (অথবা নাম্বার/TrxID ভুল)</td>
+          <td>কয়েক সেকেন্ড অপেক্ষা করে আবার চেক করুন বা পেন্ডিং রাখুন</td>
+        </tr>
+        <tr>
+          <td><code class="inline">not_matched</code></td>
+          <td>প্রজেক্টের SIM (SIM 1/2) বা Method ফিল্টার মেলেনি</td>
+          <td>অ্যাডমিন সেটিংস ও সিম/মেথড কনফিগারেশন চেক করুন</td>
+        </tr>
+        <tr>
+          <td><code class="inline">invalid_key</code></td>
+          <td>রিকোয়েস্টের <code class="inline">readerKey</code> অ্যাপের কী-এর সাথে মেলেনি</td>
+          <td>অ্যাপ ও ডাটাবেসের <code class="inline">readerKey</code> মিলিয়ে নিন</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  Earning Reader API Integration Guide &bull; Firebase &bull; Supabase &bull; Laravel
+</footer>
+
+<script>
+  function filterProvider(provider, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.provider-section').forEach(sec => {
+      if (provider === 'all' || sec.dataset.provider === provider) {
+        sec.classList.remove('hidden');
+      } else {
+        sec.classList.add('hidden');
+      }
+    });
+  }
+
+  function copyCode(btn) {
+    const pre = btn.nextElementSibling;
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      const old = btn.innerText;
+      btn.innerText = 'Copied!';
+      setTimeout(() => { btn.innerText = old; }, 1400);
+    });
+  }
+</script>
+
+</body>
+</html>
