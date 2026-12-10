@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Earning Reader — Developer Integration Guide (Firebase, Supabase & Laravel)</title>
+  <title>Earning Reader — Developer Integration Guide (Firebase, Supabase &amp; Laravel / cPanel)</title>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -270,26 +270,67 @@
   <div class="container">
     <h1>Earning Reader — Backend &amp; Payment Verification Guide</h1>
     <p>
-      এই গাইড অনুযায়ী <strong>Firebase</strong>, <strong>Supabase</strong> এবং <strong>Laravel</strong> ডেভলপাররা ওয়েবসাইট/অ্যাডমিন প্যানেল থেকে
+      এই গাইড অনুযায়ী <strong>Firebase</strong>, <strong>Supabase</strong> এবং <strong>Laravel / cPanel (PHP + MySQL)</strong> ডেভলপাররা ওয়েবসাইট/অ্যাডমিন প্যানেল থেকে
       <strong>Auto Payment (TrxID)</strong> এবং <strong>Bangla QR (Phone Number Match)</strong> — দুটি পেমেন্ট সিস্টেমই কানেক্ট করতে পারবেন।
     </p>
     <div class="badges">
       <span class="badge">Auto Payment (bKash / Nagad / Upay / Bank)</span>
       <span class="badge">Bangla QR (TallyPay / Bank QR — 3+4 Digit Match)</span>
+      <span class="badge">cPanel PHP / MySQL Ready</span>
       <span class="badge">Global Double-Spend Lock</span>
-      <span class="badge">Offline Store &amp; Auto Sync</span>
     </div>
   </div>
 </header>
 
 <main class="container">
 
+  <!-- SECTION 0: WHAT DEVELOPERS MUST GIVE TO APP OWNER -->
+  <section class="card">
+    <h2><span class="tag tag-blue">Step 1</span> ডেভলপার অ্যাপে কানেক্ট করার জন্য কী কী দিবে?</h2>
+    <p>
+      কাজ শেষে ডেভলপারকে অ্যাপ মালিকের কাছে নিচের তথ্যগুলো দিতে হবে—অ্যাপের <strong>Settings → নতুন প্রজেক্ট</strong>-এ বসালেই কানেক্ট হয়ে যাবে:
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>প্রোভাইডার</th>
+          <th>১. Database / API URL (বাধ্যতামূলক)</th>
+          <th>২. API Key / Bearer Token</th>
+          <th>৩. Reader Key</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Firebase</strong></td>
+          <td>Realtime Database URL<br /><code class="inline">https://xxxx-default-rtdb.firebaseio.com</code></td>
+          <td>দরকার নেই</td>
+          <td><strong>বাধ্যতামূলক</strong><br />এডমিন থেকে তৈরি একটি গোপন কী (যেমন: <code class="inline">SITE1-KEY-99</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>Supabase / Lovable</strong></td>
+          <td>Supabase Project URL<br /><code class="inline">https://xxxx.supabase.co</code></td>
+          <td><strong>Supabase Anon / API Key</strong><br />(<code class="inline">eyJhbGciOi...</code>)</td>
+          <td><strong>Reader Key</strong> (<code class="inline">x-reader-key</code> ও কলামে যায়; API Key বা Reader Key অন্তত ১টি দিতে হবে)</td>
+        </tr>
+        <tr>
+          <td><strong>Laravel / cPanel (PHP + MySQL)</strong></td>
+          <td>API Base URL অথবা Payments URL<br /><code class="inline">https://yoursite.com/api</code></td>
+          <td><strong>API Bearer Token</strong> (ঐচ্ছিক — সিকিউরিটির জন্য রাখলে অ্যাপ <code class="inline">Authorization: Bearer ...</code> পাঠাবে)</td>
+          <td><strong>Reader Key</strong> (<code class="inline">x-reader-key</code> হেডার ও JSON-এ যাবে; অন্তত Token বা Key একটি দিতে হবে)</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout callout-success">
+      <strong>cPanel MySQL ডাটাবেজে কি চলবে?</strong> হ্যাঁ, শতভাগ চলবে! আপনার সাইট যদি cPanel হোস্টিংয়ে <strong>Laravel, Core PHP, CodeIgniter বা WordPress (MySQL/MariaDB)</strong> দিয়ে তৈরি হয়, তবে অ্যাপ সরাসরি MySQL পোর্টে কানেক্ট করবে না (কারণ তা নিরাপদ নয়)—বরং ডেভলপার cPanel ডোমেইনে নিচের ৪টি ছোট API রুট তৈরি করে MySQL-এর সাথে যুক্ত করবে এবং আপনাকে শুধু <strong>API URL + Reader Key (+ ঐচ্ছিক Bearer Token)</strong> দেবে।
+    </div>
+  </section>
+
   <!-- SECTION 1: TWO PAYMENT SYSTEMS -->
   <section class="card">
     <h2>ওয়েবসাইটে ২টি পেমেন্ট সিস্টেম যেভাবে কাজ করবে</h2>
     <p>
       রিডার অ্যাপ ফোনের SMS ও অফিশিয়াল নোটিফিকেশন পড়ে লোকালে সেভ রাখে এবং অনলাইন থাকলে সব কানেক্টেড ডাটাবেস থেকে রিকোয়েস্ট রিসিভ করে।
-      ডেভলপাররা ওয়েবসাইটে নিচের **২টি আলাদা পেমেন্ট অপশন** রাখবেন:
+      ডেভলপাররা ওয়েবসাইটে নিচের <strong>২টি আলাদা পেমেন্ট অপশন</strong> রাখবেন:
     </p>
 
     <div class="grid-2">
@@ -333,7 +374,7 @@
     <button class="tab-btn active" onclick="filterProvider('all', this)">সব প্রোভাইডার</button>
     <button class="tab-btn" onclick="filterProvider('firebase', this)">Firebase</button>
     <button class="tab-btn" onclick="filterProvider('supabase', this)">Supabase</button>
-    <button class="tab-btn" onclick="filterProvider('laravel', this)">Laravel</button>
+    <button class="tab-btn" onclick="filterProvider('laravel', this)">Laravel / cPanel</button>
   </div>
 
   <!-- PROVIDER 1: FIREBASE -->
@@ -486,13 +527,54 @@ values ('01700000000', 'YOUR_READER_KEY', 'pending');</pre>
     <p>ওয়েবসাইট ওই <code class="inline">id</code>-র রো-তে <code class="inline">status = 'verified'</code> এবং <code class="inline">used = true</code> দেখলেই প্রাপ্ত <code class="inline">amount</code> অনুযায়ী ইউজারের ব্যালেন্স যোগ করবে।</p>
   </section>
 
-  <!-- PROVIDER 3: LARAVEL -->
+  <!-- PROVIDER 3: LARAVEL / CPANEL -->
   <section class="card provider-section" data-provider="laravel">
-    <h2><span class="tag tag-red">Provider 3</span> Laravel (Custom REST API)</h2>
+    <h2><span class="tag tag-red">Provider 3</span> Laravel / cPanel (PHP + MySQL REST API)</h2>
     <p>
-      <strong>অ্যাপ সেটআপ:</strong> Base URL হিসেবে <code class="inline">https://yourdomain.com/api</code>, Bearer Token (API Key), এবং Reader Key সেট করতে হবে।
+      <strong>অ্যাপ সেটআপ (অ্যাপে বসাতে যা লাগবে):</strong> Backend হিসেবে <strong>Laravel</strong> সিলেক্ট করে Base URL (<code class="inline">https://yourdomain.com/api</code>),
+      ঐচ্ছিক <strong>API Bearer Token</strong> এবং <strong>Reader Key</strong> বসাতে হবে।
       অ্যাপ প্রতিটি API কলে <code class="inline">Authorization: Bearer {API_KEY}</code> এবং <code class="inline">x-reader-key: {READER_KEY}</code> হেডার পাঠায়।
     </p>
+
+    <div class="callout callout-info">
+      <strong>cPanel / PHP-MySQL ডেভলপারদের জন্য:</strong> আপনার সফটওয়্যার যদি Laravel ছাড়া সাধারণ PHP বা CodeIgniter-এ (cPanel phpMyAdmin / MySQL) চলে, তবুও একইভাবে কাজ করবে! নিচের SQL দিয়ে MySQL-এ ২টি টেবিল বানিয়ে cPanel ডোমেইনে এই ৪টি JSON API লিংক (যেমন <code class="inline">https://yourdomain.com/api/payments</code> ও <code class="inline">/api/reader-requests</code>) তৈরি করলেই চলবে।
+    </div>
+
+    <h3>০. cPanel MySQL (phpMyAdmin) টেবিল SQL (ঐচ্ছিক — না থাকলে রান করুন)</h3>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>CREATE TABLE IF NOT EXISTS payments (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  trx_id VARCHAR(64) NOT NULL UNIQUE,
+  amount DECIMAL(12,2) DEFAULT 0.00,
+  sender VARCHAR(64) NULL,
+  method VARCHAR(32) DEFAULT 'bkash',
+  sim_slot TINYINT DEFAULT 1,
+  reader_key VARCHAR(128) NULL,
+  source VARCHAR(32) DEFAULT 'sms',
+  raw_text TEXT NULL,
+  used TINYINT(1) DEFAULT 0,
+  claimed_by VARCHAR(100) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS reader_requests (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  trx_id VARCHAR(64) NULL,
+  phone VARCHAR(32) NULL,
+  last4 VARCHAR(10) NULL,
+  amount DECIMAL(12,2) NULL,
+  sender VARCHAR(64) NULL,
+  method VARCHAR(32) NULL,
+  sim_slot TINYINT NULL,
+  reader_key VARCHAR(128) NULL,
+  status VARCHAR(32) DEFAULT 'pending',
+  found TINYINT(1) DEFAULT 0,
+  used TINYINT(1) DEFAULT 0,
+  claimed_by VARCHAR(100) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);</pre>
+    </div>
 
     <h3>১. প্রয়োজনীয় ৪টি API Endpoint (<code class="inline">routes/api.php</code>)</h3>
     <table>
