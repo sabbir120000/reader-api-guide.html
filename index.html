@@ -401,13 +401,13 @@
       </div>
 
       <div class="flow-box white">
-        <span class="tag tag-orange">3. Strict Verify (URL + Key Check)</span>
-        <h3>ভুল Key দিলে ভেরিফাই পাস হবে না</h3>
+        <span class="tag tag-orange">3. Zero-Trust Verify (Edge Functions + Secret Key)</span>
+        <h3>চাবি ও টেবিল খোলা নয় — সার্ভার ফাংশন থেকেই যাচাই</h3>
         <ul>
-          <li>অ্যাপের <strong>"সাইট ও Key ভেরিফাই করুন"</strong> বাটন এখন শুধু ডাটাবেজ URL নয়, সাথে <strong>API Key ও Reader Key দুটোই</strong> যাচাই করে।</li>
-          <li><strong>Firebase:</strong> <code class="inline">reader_settings/readerKey</code> (বা <code class="inline">reader_keys</code>) সাথে Key মিলিয়ে দেখে এবং HTML রেসপন্স বাতিল করে।</li>
-          <li><strong>Supabase / Lovable:</strong> <code class="inline">reader_requests</code>, <code class="inline">payments</code> এবং <code class="inline">reader_settings</code> টেবিল + RLS পারমিশন যাচাই করে।</li>
-          <li><strong>Laravel / cPanel:</strong> JSON রেসপন্স ও Key ছাড়া <code class="inline">401 Unauthorized</code> ব্লক চালু আছে কি না যাচাই করে।</li>
+          <li>অ্যাপের <strong>"সাইট ও Key ভেরিফাই করুন"</strong> বাটন URL ও গোপন Key দুটোই যাচাই করে। ভুল Key দিলে ভেরিফাই পাস হবে না।</li>
+          <li><strong>Supabase Edge (Recommended):</strong> কোনো টেবিলের RLS খোলা রাখতে হয় না — অ্যাপ সরাসরি সার্ভারের <code class="inline">/functions/v1/reader-*</code> ফাংশনে কল করে, আর সার্ভার SHA-256 হ্যাশ মিলিয়ে <code class="inline">403 invalid_key</code> রিটার্ন করে।</li>
+          <li><strong>Supabase REST:</strong> <code class="inline">verify_reader_key()</code> RPC ও <code class="inline">x-reader-key</code> হেডার দিয়ে নিরাপদে যাচাই হয়।</li>
+          <li><strong>Firebase &amp; Laravel:</strong> Security Rules / <code class="inline">401 Unauthorized</code> দিয়ে Key যাচাই করা হয়।</li>
         </ul>
       </div>
 
@@ -446,10 +446,16 @@
             <td><strong>বাধ্যতামূলক</strong><br />RTDB-র <code class="inline">reader_settings/readerKey</code>-তে সেট করা গোপন Key</td>
           </tr>
           <tr>
-            <td><strong>Supabase / Lovable</strong></td>
-            <td>Supabase Project URL (অথবা Edge Function URL)<br /><code class="inline">https://xxxx.supabase.co</code></td>
+            <td><strong>Supabase Edge (সর্বোচ্চ নিরাপদ)</strong></td>
+            <td>Supabase Project URL<br /><code class="inline">https://xxxx.supabase.co</code></td>
+            <td><strong>বাধ্যতামূলক</strong><br />Supabase Anon Key (<code class="inline">eyJhbGci...</code>)</td>
+            <td><strong>বাধ্যতামূলক</strong><br />সার্ভারে SHA-256 হ্যাশ দিয়ে যাচাইকৃত <code class="inline">reader_key</code></td>
+          </tr>
+          <tr>
+            <td><strong>Supabase REST</strong></td>
+            <td>Supabase Project URL<br /><code class="inline">https://xxxx.supabase.co</code></td>
             <td><strong>বাধ্যতামূলক</strong><br />Supabase Anon / API Key (<code class="inline">eyJhbGci...</code>)</td>
-            <td><strong>বাধ্যতামূলক</strong><br /><code class="inline">reader_settings</code> টেবিলে সেভ করা আপনার সাইটের <code class="inline">reader_key</code></td>
+            <td><strong>বাধ্যতামূলক</strong><br /><code class="inline">reader_settings</code> + <code class="inline">verify_reader_key()</code> RPC Key</td>
           </tr>
           <tr>
             <td><strong>Laravel / cPanel (PHP + MySQL)</strong></td>
@@ -575,23 +581,105 @@
     </div>
 
     <div class="callout callout-info">
-      <strong>Firestore ব্যবহারকারীদের জন্য:</strong> ডিপোজিট Firestore-এ (<code class="inline">deposits/dep-{trxId}</code>) ভেরিফাই করলে সাথে Realtime Database-এর <code class="inline">payments/{trxId}</code>-তেও <code class="inline">used: true</code> ও <code class="inline">status: "verified"</code> আপডেট করে দিন।
+      <strong>Firestore ও সিকিউরিটি রুলস:</strong> কখনোই <code class="inline">.read: true, .write: true</code> পুরো ডাটাবেজে খোলা রাখবেন না! নিচের মতো Firebase Rules দিলে সাধারণ ইউজার শুধু নিজের <code class="inline">pending</code> রিকোয়েস্ট পাঠাতে পারবে — কিন্তু কেউ নিজে নিজে <code class="inline">status: "verified"</code> বা <code class="inline">used: true</code> লিখতে পারবে না।
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <span>Firebase Realtime Database Security Rules (Recommended)</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+<pre>{
+  "rules": {
+    "reader_settings": {
+      ".read": "auth != null",
+      ".write": false
+    },
+    "payments": {
+      ".read": "auth != null &amp;&amp; auth.token.admin === true",
+      ".write": "auth != null &amp;&amp; auth.token.admin === true"
+    },
+    "reader_requests": {
+      "$reqId": {
+        ".read": "auth != null",
+        ".write": "auth != null &amp;&amp; !data.exists() &amp;&amp; newData.child('status').val() === 'pending' &amp;&amp; newData.child('used').val() !== true"
+      }
+    }
+  }
+}</pre>
     </div>
   </section>
 
   <!-- PROVIDER 2: SUPABASE / LOVABLE -->
   <section class="card provider-section" data-provider="supabase">
-    <h2><span class="tag tag-green">Provider 2</span> Supabase &amp; Lovable (PostgreSQL REST API)</h2>
+    <h2><span class="tag tag-green">Provider 2</span> Supabase &amp; Lovable (Edge Functions &amp; REST)</h2>
     <p>
-      <strong>অ্যাপ সেটআপ:</strong> অ্যাপে অবশ্যই <strong>Supabase Project URL</strong> (<code class="inline">https://xxxx.supabase.co</code> — Lovable ফ্রন্টএন্ড ডোমেইন নয়!),
-      <strong>Supabase Anon / API Key</strong>, এবং <strong>Reader Key</strong> বসাতে হবে।
+      <strong>অ্যাপ সেটআপ:</strong> অ্যাপে প্রজেক্ট যোগ করার সময় <strong>Supabase Edge</strong> (সর্বোচ্চ নিরাপদ, প্রস্তাবিত) অথবা <strong>Supabase REST</strong> সিলেক্ট করে
+      <strong>Supabase Project URL</strong> (<code class="inline">https://xxxx.supabase.co</code>), <strong>Anon Key</strong> এবং <strong>Reader Key</strong> বসাবেন।
     </p>
 
-    <h3>১. সম্পূর্ণ Supabase SQL (টেবিল + Key ভেরিফিকেশন + RLS পারমিশন)</h3>
-    <p>Supabase Dashboard → <strong>SQL Editor</strong>-এ নিচের সম্পূর্ণ SQL-টি একবার রান করুন (নাহলে RLS পারমিশন বা টেবিলের অভাবে ডেটা যাবে না):</p>
+    <div class="callout callout-success">
+      <strong>Option A (প্রস্তাবিত — Zero-RLS Security): Supabase Edge Function মোড</strong>
+      <br />এই মোডে অ্যাপ সরাসরি ডাটাবেজ টেবিলে (<code class="inline">payments</code> / <code class="inline">reader_requests</code>) লেখে না, তাই কোনো টেবিলের RLS পাবলিক (<code class="inline">using true</code>) রাখতে হয় না!
+      অ্যাপ প্রতিটি কলে হেডারে <code class="inline">apikey</code> + <code class="inline">Authorization: Bearer {anon_key}</code> ও <code class="inline">x-reader-key</code> পাঠায় এবং JSON বডিতে <code class="inline">reader_key</code> পাঠায়। সার্ভার ফাংশন ভেতরে <strong>SHA-256 হ্যাশ</strong> মিলিয়ে ভুল Key হলে HTTP <code class="inline">403</code> (<code class="inline">invalid_key</code>) রিটার্ন করবে।
+    </div>
+
+    <h3>Option A: Supabase Edge Function রুটসমূহ (<code class="inline">Supabase Edge</code> মোড)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Method &amp; Edge Function</th>
+            <th>Request Body (JSON)</th>
+            <th>কাজ ও Expected Response</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="inline">POST /functions/v1/reader-verify-site</code></td>
+            <td><code class="inline">{ "reader_key": "..." }</code></td>
+            <td>SHA-256 হ্যাশ + টেবিল যাচাই করে <code class="inline">200 {"ok": true}</code> (ভুল Key হলে <code class="inline">403 {"error":"invalid_key"}</code>)</td>
+          </tr>
+          <tr>
+            <td><code class="inline">POST /functions/v1/reader-poll</code></td>
+            <td><code class="inline">{ "reader_key": "..." }</code></td>
+            <td>Pending <code class="inline">reader_requests</code> লিস্ট রিটার্ন করবে (<code class="inline">[ ... ]</code> অথবা <code class="inline">{"requests": [...]}</code> বা <code class="inline">{"data": [...]}</code>)</td>
+          </tr>
+          <tr>
+            <td><code class="inline">POST /functions/v1/reader-verify</code></td>
+            <td><code class="inline">{ "request_id", "trx_id", "amount", "sender", "method", "sim_slot", "status", "found", "used", "claimed_by", "message", "reader_key" }</code></td>
+            <td><code class="inline">verified</code> হলে ওয়ালেটে ব্যালেন্স যোগ করবে; <code class="inline">already_used</code> বা <code class="inline">not_found</code> হলে স্ট্যাটাস আপডেট করবে</td>
+          </tr>
+          <tr>
+            <td><code class="inline">POST /functions/v1/reader-ingest</code></td>
+            <td><code class="inline">{ "trx_id", "amount", "sender", "method", "sim_slot", "source", "raw_text", "used", "claimed_by", "reader_key" }</code></td>
+            <td>পেমেন্ট রেকর্ড <code class="inline">payments</code> টেবিলে সেভ/আপডেট করে এবং অন্য সাইটে ক্লেম হলে <code class="inline">used: true</code> লক রাখে</td>
+          </tr>
+          <tr>
+            <td><code class="inline">POST /functions/v1/reader-presence</code></td>
+            <td><code class="inline">{ "reader_key", "device_id", "app_version", "project_name", "online": true }</code></td>
+            <td>অ্যাডমিন প্যানেলে রিডার অ্যাপের Online/Heartbeat স্ট্যাটাস আপডেট রাখে</td>
+          </tr>
+          <tr>
+            <td><code class="inline">POST /functions/v1/deposit-verify</code></td>
+            <td>ওয়েবসাইটের নিজস্ব ডিপোজিট পে-লোড</td>
+            <td>ওয়েবসাইটের ডিপোজিট ভেরিফাই ফ্লো (সার্ভার-সাইড <code class="inline">service_role</code> দিয়ে পরিচালিত)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-warn">
+      <strong>Option B (যদি Edge Function ছাড়া সরাসরি <code class="inline">Supabase REST</code> মোড ব্যবহার করেন):</strong>
+      কখনোই Supabase-এ <code class="inline">using (true) with check (true)</code> দিয়ে পাবলিক অ্যাক্সেস খোলা রাখবেন না — কারণ ওয়েবসাইটের ফ্রন্টএন্ডে <code class="inline">anon</code> key থাকে, তাই খোলা রাখলে যে কেউ নিজেই <code class="inline">status = 'verified'</code> লিখে ফেক ডিপোজিট করে ফেলতে পারবে!
+      <br />নিচের SQL-এ <code class="inline">reader_settings</code> পাবলিকের জন্য <strong>সম্পূর্ণ বন্ধ</strong> রাখা হয়েছে এবং শুধু সঠিক গোপন <code class="inline">x-reader-key</code> হেডার থাকলেই রিডার অ্যাপ ভেরিফাই ও আপডেট করতে পারবে।
+    </div>
+
+    <h3>Option B: সিকিউর Supabase SQL (Locked Tables + Header RLS + RPC Verify)</h3>
+    <p>Edge Function ছাড়া সরাসরি <code class="inline">Supabase REST</code> ব্যবহার করলে Supabase Dashboard → <strong>SQL Editor</strong>-এ নিচের সম্পূর্ণ SQL-টি রান করুন:</p>
     <div class="code-wrap">
       <div class="code-header">
-        <span>SQL Editor — Tables, Reader Key &amp; RLS Policies</span>
+        <span>SQL Editor — Zero-Trust Tables, RPC &amp; Strict RLS</span>
         <button class="copy-btn" onclick="copyCode(this)">Copy</button>
       </div>
 <pre>-- ১. ভেরিফাইড পেমেন্ট রেকর্ড রাখার টেবিল
@@ -612,6 +700,7 @@ create table if not exists payments (
 -- ২. ওয়েবসাইট থেকে ভেরিফিকেশন রিকোয়েস্ট পাঠানোর টেবিল
 create table if not exists reader_requests (
   id bigint generated by default as identity primary key,
+  user_id uuid default auth.uid(),
   trx_id text,
   phone text,
   last4 text,
@@ -628,7 +717,9 @@ create table if not exists reader_requests (
   created_at timestamptz default now()
 );
 
--- ৩. অ্যাপের Verify বাটনের জন্য Reader Key কনফিগারেশন টেবিল
+alter table reader_requests add column if not exists user_id uuid default auth.uid();
+
+-- ৩. গোপন Reader Key টেবিল (পাবলিকের জন্য সম্পূর্ণ বন্ধ — কেউ SELECT করতে পারবে না!)
 create table if not exists reader_settings (
   reader_key text primary key,
   site_name text,
@@ -641,39 +732,91 @@ insert into reader_settings (reader_key, site_name)
 values ('YOUR_READER_KEY', 'My Site')
 on conflict (reader_key) do nothing;
 
--- ৪. RLS (Row Level Security) পারমিশন — এটা না দিলে অ্যাপ থেকে লেখা ও পড়া ব্লক থাকবে:
+-- ৪. RLS চালু ও পাবলিকের জন্য Key টেবিল সম্পূর্ণ লক:
 alter table payments enable row level security;
 alter table reader_requests enable row level security;
 alter table reader_settings enable row level security;
 
+revoke all on reader_settings from anon, authenticated;
+
+-- ৫. সার্ভার-সাইড Key যাচাই ফাংশন (Key বাইরে না দেখিয়ে শুধু true/false রিটার্ন করবে):
+create or replace function public.is_valid_reader()
+returns boolean
+language sql
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.reader_settings
+    where active = true
+      and reader_key = coalesce(
+        nullif(current_setting('request.headers', true), '')::json->>'x-reader-key',
+        ''
+      )
+  );
+$$;
+
+create or replace function public.verify_reader_key()
+returns boolean
+language sql
+security definer
+set search_path = public
+as $$
+  select public.is_valid_reader();
+$$;
+
+grant execute on function public.verify_reader_key() to anon, authenticated;
+
+-- ৬. কঠোর RLS পলিসি (কোনো ইউজার নিজে নিজে verified বা used=true করতে পারবে না!):
 drop policy if exists "reader_payments_all" on payments;
 drop policy if exists "reader_requests_all" on reader_requests;
 drop policy if exists "reader_settings_read" on reader_settings;
+drop policy if exists "payments_reader_only" on payments;
+drop policy if exists "requests_reader_manage" on reader_requests;
+drop policy if exists "requests_user_insert_pending" on reader_requests;
+drop policy if exists "requests_user_select_own" on reader_requests;
 
-create policy "reader_payments_all" on payments for all using (true) with check (true);
-create policy "reader_requests_all" on reader_requests for all using (true) with check (true);
-create policy "reader_settings_read" on reader_settings for select using (true);</pre>
+-- শুধুমাত্র সঠিক x-reader-key হেডারসহ রিডার অ্যাপ payments ও reader_requests পড়তে/আপডেট করতে পারবে:
+create policy "payments_reader_only" on payments
+  for all using (public.is_valid_reader()) with check (public.is_valid_reader());
+
+create policy "requests_reader_manage" on reader_requests
+  for all using (public.is_valid_reader()) with check (public.is_valid_reader());
+
+-- ওয়েবসাইটের লগইন ইউজার শুধু নিজের জন্য 'pending' রিকোয়েস্ট বানাতে ও নিজের স্ট্যাটাস দেখতে পারবে:
+create policy "requests_user_insert_pending" on reader_requests
+  for insert to authenticated
+  with check (
+    auth.uid() = user_id
+    and status = 'pending'
+    and coalesce(found, false) = false
+    and coalesce(used, false) = false
+  );
+
+create policy "requests_user_select_own" on reader_requests
+  for select to authenticated
+  using (auth.uid() = user_id);</pre>
     </div>
 
-    <h3>২. ওয়েবসাইট / Lovable থেকে যেভাবে ভেরিফাই রিকোয়েস্ট পাঠাবেন</h3>
+    <h3>২. ওয়েবসাইট / Lovable থেকে যেভাবে নিরাপদভাবে রিকোয়েস্ট পাঠাবেন</h3>
     <div class="code-wrap">
       <div class="code-header">
-        <span>JavaScript / Lovable (supabase-js)</span>
+        <span>JavaScript / Lovable (User creates ONLY pending; never touches reader_key or verified)</span>
         <button class="copy-btn" onclick="copyCode(this)">Copy</button>
       </div>
-<pre>// ১. রিকোয়েস্ট তৈরি করুন (Auto TrxID অথবা Bangla QR Phone)
+<pre>// ১. ইউজার শুধু 'pending' রিকোয়েস্ট তৈরি করবে (status/used ম্যানুয়ালি পাল্টাতে পারবে না)
 const { data: reqRow, error } = await supabase
   .from('reader_requests')
   .insert({
     trx_id: trxId || null,       // Auto Payment হলে TrxID দিন
     phone: phone || null,        // Bangla QR হলে ১১ ডিজিট নাম্বার দিন
-    reader_key: 'YOUR_READER_KEY',
     status: 'pending'
   })
   .select()
   .single();
 
-// ২. ২-৩ সেকেন্ড পরপর (অথবা Realtime দিয়ে) স্ট্যাটাস চেক করুন
+// ২. আপনার সার্ভার / Edge Function-এ reqRow.id দিয়ে verify চেক করে ব্যালেন্স দিন:
+// (ফ্রন্টএন্ড থেকে সরাসরি ব্যালেন্স যোগ করবেন না — সার্ভার থেকে status === 'verified' যাচাই করে ক্রেডিট দিন!)
 const { data: result } = await supabase
   .from('reader_requests')
   .select('*')
@@ -681,7 +824,7 @@ const { data: result } = await supabase
   .single();
 
 if (result.status === 'verified' && result.used === true) {
-  // সফল! result.amount অনুযায়ী ইউজারের ব্যালেন্স যোগ করুন
+  // সার্ভার/RPC-এর মাধ্যমে result.amount অনুযায়ী ইউজারের ব্যালেন্স যোগ করুন
 } else if (result.status === 'already_used') {
   // রিজেক্ট করুন: "এই পেমেন্ট ইতিমধ্যেই ব্যবহার হয়ে গেছে"
 }</pre>
