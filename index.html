@@ -391,12 +391,13 @@
       </div>
 
       <div class="flow-box">
-        <span class="tag tag-green">2. Global Lock (already_used)</span>
-        <h3>এক পেমেন্ট দ্বিতীয় সাইটে চলবে না</h3>
+        <span class="tag tag-green">2. Two-Phase Verify &amp; Global Lock</span>
+        <h3>CHECKING → ওয়ালেট ক্রেডিট → তবেই ACCEPTED ✓</h3>
         <ul>
-          <li>একটি TrxID বা Bangla QR পেমেন্ট প্রথম কোনো ডাটাবেজে ভেরিফাই হওয়া মাত্রই অ্যাপ গ্লোবালি <code class="inline">used: true</code> লক করে দেয়।</li>
-          <li>পরে দ্বিতীয় কোনো ওয়েবসাইট একই পেমেন্ট চাইলে অ্যাপ <code class="inline">status: "already_used"</code> এবং <code class="inline">used: true</code> উত্তর পাঠায়।</li>
-          <li><strong>ওয়েবসাইটের কাজ:</strong> <code class="inline">already_used</code> পেলে ইউজারকে দেখাবেন: <em>"এই পেমেন্ট ইতিমধ্যেই ব্যবহার হয়ে গেছে"</em>।</li>
+          <li>ওয়েবসাইট থেকে কোনো TrxID বা QR নাম্বারের query এলে অ্যাপ প্রথমে শুধু <strong>CHECKING / PENDING</strong> (<code class="inline">used: false</code>) দেখায় — সাথে সাথে লক বা একসেপ্ট করে না।</li>
+          <li>ওয়েবসাইট নাম্বার/তথ্য মিলিয়ে ইউজারের ওয়ালেটে টাকা যোগ করার পর <code class="inline">used: true</code> (বা <code class="inline">credited: true</code> / <code class="inline">accepted</code> / <code class="inline">approved</code>) পাঠালেই কেবল অ্যাপ <strong>ACCEPTED ✓</strong> করে গ্লোবালি লক করে দেয় এবং <em>"এক্সেপ্ট হয়েছে"</em> সাউন্ড বাজায়।</li>
+          <li>নাম্বার বা তথ্য না মিললে ওয়েবসাইট <code class="inline">status: "not_matched"</code> (বা <code class="inline">matched: false</code>) পাঠালে অ্যাপ <strong>NOT VERIFIED</strong> দেখায় এবং লক ছাড়াই রাখে।</li>
+          <li>একবার <code class="inline">used: true</code> হয়ে গেলে দ্বিতীয় কোনো সাইট/ইউজার একই পেমেন্ট চাইলে অ্যাপ <code class="inline">status: "already_used"</code> পাঠায়।</li>
         </ul>
       </div>
 
@@ -412,12 +413,12 @@
       </div>
 
       <div class="flow-box white">
-        <span class="tag tag-blue">4. Bangla QR &amp; Audio Alert</span>
-        <h3>নাম্বারের ৩+৪ ম্যাচ ও ভয়েস অ্যালার্ট</h3>
+        <span class="tag tag-blue">4. Bangla QR, Exact Decimal &amp; Sound</span>
+        <h3>৩+৪ নাম্বার ম্যাচ, দশমিক ব্যালেন্স ও স্থায়ী ভয়েস</h3>
         <ul>
-          <li>TallyPay / Bank Bangla QR-এ ইউজার শুধু <strong>১১ ডিজিট মোবাইল নাম্বার</strong> দিলেই অ্যাপ প্রথম ৩ + শেষ ৪ ডিজিট (<code class="inline">017***0000</code>) মিলিয়ে আসল <code class="inline">amount</code> ও <code class="inline">trxId</code> ফেরত দেয়।</li>
-          <li>একই QR পেমেন্ট দ্বিতীয়বার চাইলেও <code class="inline">already_used</code> ফেরত দিয়ে আটকে দেয়।</li>
-          <li>অ্যাপে ভেরিফাই, সেভ ও ক্রেডিট হলে অটোমেটিক টোন ও বাংলা ভয়েস অ্যালার্ট বাজে।</li>
+          <li>TallyPay / Bank Bangla QR-এ ইউজার শুধু <strong>১১ ডিজিট মোবাইল নাম্বার</strong> (<code class="inline">+88</code> সহ বা ছাড়া) দিলেই অ্যাপ প্রথম ৩ + শেষ ৪ ডিজিট (<code class="inline">017***0000</code>) মিলিয়ে আসল <code class="inline">amount</code> ও <code class="inline">trxId</code> ফেরত দেয়।</li>
+          <li>একই QR নাম্বারে দ্বিতীয়বার পেমেন্ট এলে, প্রথমটি <code class="inline">used: true</code> হওয়ার পর দ্বিতীয়টির জন্য নতুন অব্যবহৃত মেসেজ থাকলেই কেবল আবার অ্যাপ্রুভ হবে।</li>
+          <li><code class="inline">1.50</code> টাকার মতো দশমিক ভ্যালু কোনো রাউন্ডিং ছাড়াই হুবহু পাঠানো ও দেখানো হয়, এবং অটো-রিকভারিং ভয়েস অ্যালার্ট বাজে।</li>
         </ul>
       </div>
     </div>
@@ -473,24 +474,24 @@
     <h2><span class="tag tag-green">Step 2</span> ওয়েবসাইটে ২টি পেমেন্ট সিস্টেম</h2>
     <div class="grid-2">
       <div class="flow-box">
-        <span class="tag tag-blue">System 1: Auto Payment</span>
+        <span class="tag tag-blue">System 1: Auto Payment (2-Phase)</span>
         <h3>bKash / Nagad / Rocket / Upay / Bank (TrxID)</h3>
         <ol>
-          <li>ইউজার পেমেন্ট করে তার <strong>TrxID</strong> (যেমন: <code class="inline">TXN8A9B2C1</code>) সাবমিট করবে।</li>
+          <li>ইউজার পেমেন্ট করে তার <strong>TrxID</strong> (যেমন: <code class="inline">TXN8A9B2C1</code>) ও নাম্বার সাবমিট করবে।</li>
           <li>ওয়েবসাইট <code class="inline">reader_requests</code>-এ <code class="inline">trxId</code> ও <code class="inline">status: "pending"</code> দিয়ে রিকোয়েস্ট পাঠাবে।</li>
-          <li>অ্যাপ ম্যাচ পেলে <code class="inline">used: true</code> লক করে <code class="inline">amount</code>, <code class="inline">sender</code>, <code class="inline">method</code>, <code class="inline">status: "verified"</code> আপডেট করবে।</li>
-          <li>ওয়েবসাইট প্রাপ্ত <code class="inline">amount</code> ইউজারের ব্যালেন্সে যোগ করবে।</li>
+          <li>অ্যাপ TrxID খুঁজে পেলে <code class="inline">found: true, used: false, amount, sender</code> পাঠিয়ে নিজের UI-তে <strong>CHECKING / PENDING</strong> দেখাবে (এখনো লক করবে না)।</li>
+          <li>ওয়েবসাইট <code class="inline">sender</code> ও <code class="inline">amount</code> যাচাই করে: টাকা ক্রেডিট হলে <code class="inline">used: true</code> (অ্যাপ <strong>ACCEPTED ✓</strong> ও লক করবে), আর নাম্বার না মিললে <code class="inline">status: "not_matched"</code> পাঠাবে (অ্যাপ <strong>NOT VERIFIED</strong> দেখাবে)।</li>
         </ol>
       </div>
 
       <div class="flow-box">
-        <span class="tag tag-green">System 2: Bangla QR</span>
+        <span class="tag tag-green">System 2: Bangla QR (2-Phase)</span>
         <h3>TallyPay / Bank QR (TrxID ছাড়াই নাম্বার ম্যাচ)</h3>
         <ol>
           <li>ক্রস-অ্যাপ QR পেমেন্টে TrxID ভিন্ন হয়, তাই ইউজারের কাছ থেকে <strong>TrxID নেওয়া লাগবে না</strong>।</li>
           <li>ইউজার শুধু তার <strong>১১ ডিজিট মোবাইল নাম্বার</strong> (<code class="inline">01700000000</code>) দিবে (ঐচ্ছিকভাবে <code class="inline">amount</code> দেওয়া যায়)।</li>
-          <li>অ্যাপ SMS-এর মাস্কড নাম্বার (<code class="inline">017***0000</code>)-এর প্রথম ৩ ও শেষ ৪ ডিজিট মিলিয়ে লক করবে।</li>
-          <li>ম্যাচ হলে আসল <code class="inline">amount</code>, <code class="inline">trxId</code> ও <code class="inline">status: "verified"</code> ফেরত দিবে।</li>
+          <li>অ্যাপ SMS-এর মাস্কড নাম্বার (<code class="inline">017***0000</code>)-এর প্রথম ৩ ও শেষ ৪ ডিজিট মিলিয়ে <code class="inline">amount</code>, <code class="inline">trxId</code> ও <code class="inline">used: false</code> ফেরত দিয়ে <strong>CHECKING / PENDING</strong> রাখবে।</li>
+          <li>ওয়েবসাইট টাকা যোগ করে <code class="inline">used: true</code> পাঠালেই অ্যাপ <strong>ACCEPTED ✓</strong> করে লক করবে; পরেরবার আবার একই নাম্বারে পেমেন্ট করলে নতুন অব্যবহৃত মেসেজ থাকলেই তবে অ্যাপ্রুভ হবে।</li>
         </ol>
       </div>
     </div>
@@ -558,15 +559,15 @@
 }</pre>
     </div>
 
-    <h3>৩. অ্যাপ যে রেসপন্স আপডেট করবে</h3>
+    <h3>৩. ধাপ-১ ও ধাপ-২ রেসপন্স বিনিময় (App ↔ Firebase Website)</h3>
     <div class="code-wrap">
       <div class="code-header">
-        <span>Updated by Earning Reader App</span>
+        <span>Step A: App sends lookup result (used: false -> App shows CHECKING / PENDING)</span>
         <button class="copy-btn" onclick="copyCode(this)">Copy</button>
       </div>
 <pre>{
   "trxId": "QR7X5M2K9",
-  "amount": 100.0,
+  "amount": 100.5,
   "sender": "017***0000",
   "senderLast4": "0000",
   "method": "tallykhata",
@@ -574,10 +575,22 @@
   "readerKey": "YOUR_READER_KEY",
   "status": "verified",
   "found": true,
-  "used": true,
+  "used": false,
   "claimedBy": "My Site",
-  "verifiedAt": 1765000005000
+  "checkedAt": 1765000005000
 }</pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <span>Step B: Website updates final decision on reader_requests/{id} or payments/{trxId}</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+<pre>// ✅ ১. নাম্বার/তথ্য মিলে ওয়ালেটে টাকা যোগ হওয়ার পর -> অ্যাপ "ACCEPTED ✓" করে লক করবে:
+{ "used": true, "status": "accepted" }
+
+// ❌ ২. নাম্বার বা তথ্য না মিললে -> অ্যাপ "NOT VERIFIED" দেখাবে (লক হবে না):
+{ "used": false, "status": "not_matched", "matched": false }</pre>
     </div>
 
     <div class="callout callout-info">
@@ -647,13 +660,18 @@
           </tr>
           <tr>
             <td><code class="inline">POST /functions/v1/reader-verify</code></td>
-            <td><code class="inline">{ "request_id", "trx_id", "amount", "sender", "method", "sim_slot", "status", "found", "used", "claimed_by", "message", "reader_key" }</code></td>
-            <td><code class="inline">verified</code> হলে ওয়ালেটে ব্যালেন্স যোগ করবে; <code class="inline">already_used</code> বা <code class="inline">not_found</code> হলে স্ট্যাটাস আপডেট করবে</td>
+            <td><code class="inline">{ "request_id", "trx_id", "amount", "sender", "method", "sim_slot", "status": "verified", "found": true, "used": false, "claimed_by", "reader_key" }</code></td>
+            <td>
+              সার্ভার ইউজারের নাম্বার ও অ্যামাউন্ট মিলিয়ে সিদ্ধান্ত রিটার্ন করবে:<br />
+              • <strong>ক্রেডিট সফল হলে:</strong> <code class="inline">{"ok": true, "used": true, "status": "accepted"}</code> → অ্যাপ <strong>ACCEPTED ✓</strong> + লক করবে<br />
+              • <strong>নাম্বার/তথ্য না মিললে:</strong> <code class="inline">{"ok": false, "status": "not_matched", "matched": false}</code> → অ্যাপ <strong>NOT VERIFIED</strong> দেখাবে<br />
+              • <strong>পরে যাচাই করলে:</strong> <code class="inline">{"ok": true, "used": false, "status": "checking"}</code> → অ্যাপ <strong>CHECKING</strong> রাখবে
+            </td>
           </tr>
           <tr>
             <td><code class="inline">POST /functions/v1/reader-ingest</code></td>
             <td><code class="inline">{ "trx_id", "amount", "sender", "method", "sim_slot", "source", "raw_text", "used", "claimed_by", "reader_key" }</code></td>
-            <td>পেমেন্ট রেকর্ড <code class="inline">payments</code> টেবিলে সেভ/আপডেট করে এবং অন্য সাইটে ক্লেম হলে <code class="inline">used: true</code> লক রাখে</td>
+            <td>পেমেন্ট রেকর্ড <code class="inline">payments</code> টেবিলে সেভ/আপডেট করে এবং ক্রেডিট হলে <code class="inline">used: true</code> লক রাখে</td>
           </tr>
           <tr>
             <td><code class="inline">POST /functions/v1/reader-presence</code></td>
@@ -663,10 +681,33 @@
           <tr>
             <td><code class="inline">POST /functions/v1/deposit-verify</code></td>
             <td>ওয়েবসাইটের নিজস্ব ডিপোজিট পে-লোড</td>
-            <td>ওয়েবসাইটের ডিপোজিট ভেরিফাই ফ্লো (সার্ভার-সাইড <code class="inline">service_role</code> দিয়ে পরিচালিত)</td>
+            <td>টাকা যোগ হলে <code class="inline">reader_requests</code>/<code class="inline">payments</code>-এ <code class="inline">used=true, status='accepted'</code> অথবা অমিল হলে <code class="inline">status='not_matched'</code> আপডেট করবে</td>
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <span>Edge Function (reader-verify) — ২-ধাপের ভেরিফিকেশন রেসপন্স উদাহরণ</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+<pre>// reader-verify ফাংশনের ভেতর: অ্যাপ পাঠানো sender ও amount ওয়েবসাইটের ডিপোজিট রিকোয়েস্টের সাথে মিলান
+if (!phoneMatches || amount < expectedAmount) {
+  await supabaseAdmin.from('reader_requests')
+    .update({ status: 'not_matched', matched: false, used: false })
+    .eq('id', body.request_id);
+
+  return jsonResponse({ ok: false, status: 'not_matched', matched: false, message: 'নাম্বার বা পরিমাণ মেলেনি' });
+}
+
+// সব মিললে আগে ইউজারের ওয়ালেটে টাকা যোগ (credit) করুন, তারপর অ্যাপকে used: true পাঠান:
+await creditUserWalletAtomic(depositRow.user_id, body.amount, body.trx_id);
+await supabaseAdmin.from('reader_requests')
+  .update({ status: 'accepted', used: true, credited: true })
+  .eq('id', body.request_id);
+
+return jsonResponse({ ok: true, used: true, credited: true, status: 'accepted' });</pre>
     </div>
 
     <div class="callout callout-warn">
@@ -815,16 +856,28 @@ const { data: reqRow, error } = await supabase
   .select()
   .single();
 
-// ২. আপনার সার্ভার / Edge Function-এ reqRow.id দিয়ে verify চেক করে ব্যালেন্স দিন:
-// (ফ্রন্টএন্ড থেকে সরাসরি ব্যালেন্স যোগ করবেন না — সার্ভার থেকে status === 'verified' যাচাই করে ক্রেডিট দিন!)
+// ২. ওয়েবসাইটের সার্ভার/Edge Function থেকে reqRow.id চেক করে ২-ধাপে ফাইনাল স্ট্যাটাস আপডেট করুন:
+// অ্যাপ ম্যাচ পেলে প্রথমে found=true, used=false দিয়ে CHECKING দেখাবে।
 const { data: result } = await supabase
   .from('reader_requests')
   .select('*')
   .eq('id', reqRow.id)
   .single();
 
-if (result.status === 'verified' && result.used === true) {
-  // সার্ভার/RPC-এর মাধ্যমে result.amount অনুযায়ী ইউজারের ব্যালেন্স যোগ করুন
+if (result.found === true && result.used === false && result.status === 'verified') {
+  const numberOk = checkPhoneMatch(submittedPhone, result.sender);
+  if (numberOk) {
+    // আগে ওয়ালেটে টাকা যোগ করুন, তারপর used=true ও status='accepted' সেট করুন -> অ্যাপ ACCEPTED ✓ করবে:
+    await creditUserWallet(result.user_id, result.amount);
+    await supabase.from('reader_requests')
+      .update({ used: true, status: 'accepted' })
+      .eq('id', reqRow.id);
+  } else {
+    // নাম্বার না মিললে status='not_matched' আপডেট করুন -> অ্যাপ NOT VERIFIED দেখাবে:
+    await supabase.from('reader_requests')
+      .update({ used: false, status: 'not_matched' })
+      .eq('id', reqRow.id);
+  }
 } else if (result.status === 'already_used') {
   // রিজেক্ট করুন: "এই পেমেন্ট ইতিমধ্যেই ব্যবহার হয়ে গেছে"
 }</pre>
@@ -908,18 +961,18 @@ CREATE TABLE IF NOT EXISTS reader_requests (
           </tr>
           <tr>
             <td><code class="inline">POST /api/reader-requests</code></td>
-            <td>ভেরিফিকেশনের পর ফলাফল এখানে আপডেট করে</td>
-            <td><code class="inline">{ id, trx_id, amount, sender, method, sim_slot, status, found, used, claimed_by, message }</code></td>
+            <td>প্রথম ধাপে অ্যাপ <code class="inline">found=1, used=0, status='verified'</code> পাঠাবে (অ্যাপে <strong>CHECKING</strong> দেখাবে)</td>
+            <td>সার্ভার যাচাই করে টাকা ক্রেডিট হলে <code class="inline">used=1, status='accepted'</code> (বা না মিললে <code class="inline">status='not_matched'</code>) আপডেট করবে</td>
           </tr>
           <tr>
             <td><code class="inline">POST /api/payments</code></td>
-            <td>এই সাইটে পেমেন্ট ভেরিফাই হলে রেকর্ড সেভ করে</td>
+            <td>ক্রেডিট কনফার্ম হলে এই সাইটে পেমেন্ট রেকর্ড সেভ করে</td>
             <td><code class="inline">{ trx_id, amount, sender, method, sim_slot, reader_key, used, claimed_by }</code></td>
           </tr>
           <tr>
             <td><code class="inline">GET /api/payments?trx_ids=A,B</code><br /><code class="inline">PATCH /api/payments/{trx_id}</code></td>
-            <td>অন্য সাইটে পেমেন্ট ব্যবহার হলে <code class="inline">used = 1</code> লক সিঙ্ক করে</td>
-            <td>GET: <code class="inline">{"data": [{ trx_id, used }]}</code>; PATCH: <code class="inline">{ used: true, claimed_by }</code></td>
+            <td>ওয়েবসাইটে <code class="inline">used=1</code> বা <code class="inline">not_matched</code> হলে অ্যাপ প্রতি ৬ সেকেন্ডে তা সিঙ্ক করে</td>
+            <td>GET: <code class="inline">{"data": [{ trx_id, used, status }]}</code>; PATCH: <code class="inline">{ used: true, claimed_by }</code></td>
           </tr>
         </tbody>
       </table>
@@ -928,7 +981,7 @@ CREATE TABLE IF NOT EXISTS reader_requests (
     <h3>৩. Laravel Controller নমুনা (<code class="inline">ReaderApiController.php</code>)</h3>
     <div class="code-wrap">
       <div class="code-header">
-        <span>Laravel PHP (Strict Key Validation + Endpoints)</span>
+        <span>Laravel PHP (Strict Key Validation + 2-Phase Verification)</span>
         <button class="copy-btn" onclick="copyCode(this)">Copy</button>
       </div>
 <pre>private function authorizeReader(Request $request)
@@ -959,12 +1012,31 @@ public function pendingRequests(Request $request)
 public function updateRequest(Request $request)
 {
     $this->authorizeReader($request);
+    $reqRow = DB::table('reader_requests')->where('id', $request->input('id'))->first();
+
+    // অ্যাপ থেকে found=true, used=false এলে প্রথমে আপনার ইউজারের নাম্বার/অ্যামাউন্ট যাচাই করুন:
+    $finalStatus = $request->input('status', 'not_found');
+    $finalUsed   = $request->boolean('used') ? 1 : 0;
+
+    if ($request->boolean('found') && !$request->boolean('used') && $reqRow) {
+        if ($this->senderMatchesDeposit($reqRow, $request->input('sender'), $request->input('amount'))) {
+            // টাকা ওয়ালেটে যোগ (credit) করে তারপর used=1 ও status='accepted' সেট করুন:
+            $this->creditUserWallet($reqRow, $request->input('amount'), $request->input('trx_id'));
+            $finalStatus = 'accepted';
+            $finalUsed   = 1;
+        } else {
+            // নাম্বার/তথ্য না মিললে 'not_matched' দিন -> অ্যাপ NOT VERIFIED দেখাবে:
+            $finalStatus = 'not_matched';
+            $finalUsed   = 0;
+        }
+    }
+
     DB::table('reader_requests')
         ->where('id', $request->input('id'))
         ->update([
-            'status'     => $request->input('status', 'not_found'),
+            'status'     => $finalStatus,
             'found'      => $request->boolean('found') ? 1 : 0,
-            'used'       => $request->boolean('used') ? 1 : 0,
+            'used'       => $finalUsed,
             'trx_id'     => $request->input('trx_id') ?: DB::raw('trx_id'),
             'amount'     => $request->input('amount'),
             'sender'     => $request->input('sender'),
@@ -973,41 +1045,41 @@ public function updateRequest(Request $request)
             'claimed_by' => $request->input('claimed_by'),
             'message'    => $request->input('message'),
         ]);
-    return response()->json(['success' => true]);
+    return response()->json(['success' => true, 'status' => $finalStatus, 'used' => (bool) $finalUsed]);
 }</pre>
     </div>
   </section>
 
   <!-- STATUS REFERENCE -->
   <section class="card">
-    <h2><span class="tag tag-blue">Reference</span> সব প্রোভাইডারে Status কোডের অর্থ</h2>
+    <h2><span class="tag tag-blue">Reference</span> ১. অ্যাপ → ওয়েবসাইটে পাঠানো Status সমূহ</h2>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Status</th>
+            <th>Status &amp; Flags</th>
             <th>অর্থ</th>
             <th>ওয়েবসাইটের করণীয়</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><code class="inline">verified</code></td>
-            <td>পেমেন্ট ম্যাচ করেছে এবং গ্লোবালি লক (<code class="inline">used = true</code>) হয়েছে</td>
-            <td>প্রাপ্ত <code class="inline">amount</code> ইউজারের অ্যাকাউন্টে যোগ করুন</td>
+            <td><code class="inline">verified</code> (<code class="inline">found: true, used: false</code>)</td>
+            <td>অ্যাপে পেমেন্টটি পাওয়া গেছে; অ্যাপ এখন <strong>CHECKING / PENDING</strong> অবস্থায় আছে (এখনো লক হয়নি)</td>
+            <td><code class="inline">sender</code> ও <code class="inline">amount</code> মিলিয়ে দেখুন: মিললে টাকা যোগ করে নিচের ২নং টেবিল অনুযায়ী <code class="inline">used: true</code> পাঠান</td>
           </tr>
           <tr>
-            <td><code class="inline">already_used</code></td>
-            <td>এই পেমেন্টটি ইতিমধ্যেই অন্য কোনো রিকোয়েস্ট বা সাইটে ব্যবহৃত হয়েছে</td>
+            <td><code class="inline">already_used</code> (<code class="inline">used: true</code>)</td>
+            <td>এই পেমেন্টটি ইতিমধ্যেই অন্য কোনো রিকোয়েস্ট বা সাইটে ক্রেডিট ও লক হয়ে গেছে</td>
             <td>পেমেন্ট বাতিল করুন ও দেখান: <em>"এই পেমেন্ট ইতিমধ্যেই ব্যবহার হয়ে গেছে"</em></td>
           </tr>
           <tr>
-            <td><code class="inline">not_found</code></td>
+            <td><code class="inline">not_found</code> (<code class="inline">found: false</code>)</td>
             <td>পেমেন্টটি এখনো অ্যাপে আসেনি (অথবা TrxID/নাম্বার ভুল)</td>
             <td>কয়েক সেকেন্ড অপেক্ষা করে আবার চেক করুন বা পেন্ডিং রাখুন</td>
           </tr>
           <tr>
-            <td><code class="inline">not_matched</code></td>
+            <td><code class="inline">not_matched</code> (<code class="inline">found: false</code>)</td>
             <td>প্রজেক্টের SIM (SIM 1/2) বা Method ফিল্টার মেলেনি</td>
             <td>অ্যাপের প্রজেক্ট সেটিংসে SIM ও Method ঠিক আছে কি না দেখুন</td>
           </tr>
@@ -1015,6 +1087,36 @@ public function updateRequest(Request $request)
             <td><code class="inline">invalid_key</code></td>
             <td>রিকোয়েস্টের <code class="inline">readerKey</code> অ্যাপের Key-এর সাথে মেলেনি</td>
             <td>অ্যাপ ও ডাটাবেজের <code class="inline">readerKey</code> মিলিয়ে নিন</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>২. ওয়েবসাইট / অ্যাডমিন প্যানেল → অ্যাপে যে Status পাঠাবে (ফাইনাল ফলাফল)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ওয়েবসাইট যা পাঠাবে / আপডেট করবে</th>
+            <th>অ্যাপে যা দেখাবে</th>
+            <th>ফলাফল ও লকিং</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="inline">used: true</code> বা <code class="inline">credited: true</code> বা <code class="inline">status: "accepted" / "approved" / "credited" / "completed"</code></td>
+            <td><strong style="color:#059669;">ACCEPTED ✓</strong></td>
+            <td>অ্যাপ পেমেন্টটি গ্লোবালি <code class="inline">used=true</code> লক করে দিবে এবং <em>"এক্সেপ্ট হয়েছে"</em> সাউন্ড বাজাবে</td>
+          </tr>
+          <tr>
+            <td><code class="inline">status: "checking" / "pending"</code> এবং <code class="inline">used: false</code></td>
+            <td><strong style="color:#b45309;">CHECKING / PENDING</strong></td>
+            <td>অ্যাপ অপেক্ষায় থাকবে; ওয়েবসাইট থেকে টাকা যোগ হয়ে <code class="inline">used=true</code> না আসা পর্যন্ত লক করবে না</td>
+          </tr>
+          <tr>
+            <td><code class="inline">status: "not_matched" / "not_verified" / "mismatch" / "rejected"</code> বা <code class="inline">matched: false</code></td>
+            <td><strong style="color:#b91c1c;">NOT VERIFIED</strong></td>
+            <td>অ্যাপ লাল ব্যাজ দেখাবে এবং <code class="inline">used=false</code> রাখবে (ইউজারের নাম্বার ঠিক করে পুনরায় চেষ্টার সুযোগ থাকবে)</td>
           </tr>
         </tbody>
       </table>
