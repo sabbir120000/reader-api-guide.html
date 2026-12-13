@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Earning Reader — Developer Integration Guide</title>
+  <title>Earning Reader — Smart Payment &amp; Backend Integration Guide</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -354,13 +354,13 @@
 <header>
   <div class="container">
     <div class="brand-row">
-      <span class="brand-pill">Developer API Docs</span>
-      <span class="tag tag-green">Clean White Edition</span>
+      <span class="brand-pill">Smart Auto-Verification Architecture</span>
+      <span class="tag tag-green">Enterprise Ready</span>
     </div>
-    <h1>Earning Reader — Backend &amp; Payment Verification Guide</h1>
+    <h1>Earning Reader — Backend &amp; Auto-Verification Integration Guide</h1>
     <p>
-      <strong>Firebase</strong>, <strong>Supabase / Lovable</strong> এবং <strong>Laravel / cPanel (PHP + MySQL)</strong> ডেভলপাররা এই গাইড অনুসরণ করে
-      ওয়েবসাইট/অ্যাডমিন প্যানেল থেকে <strong>Auto Payment (TrxID)</strong> এবং <strong>Bangla QR (Phone 3+4 Match)</strong> সরাসরি কানেক্ট করতে পারবেন।
+      <strong>Firebase</strong>, <strong>Supabase / Lovable</strong> এবং <strong>Laravel / cPanel (PHP + MySQL)</strong> সিস্টেমের সাথে এই আধুনিক গাইড অনুসরণ করে
+      যেকোনো ওয়েবসাইট ও অ্যাডমিন প্যানেল থেকে <strong>Auto Payment (TrxID)</strong> এবং <strong>Bangla QR (Phone 3+4 Match)</strong> সরাসরি ও নিরাপদে কানেক্ট করা যাবে।
     </p>
     <div class="badges">
       <span class="badge">Local Capture + On-Demand Pull</span>
@@ -376,8 +376,8 @@
 
   <!-- CORE ARCHITECTURE & NEW FEATURES -->
   <section class="card">
-    <h2><span class="tag tag-blue">Overview</span> অ্যাপ কীভাবে কাজ করে (৪টি মূল নিয়ম)</h2>
-    <p>ডেভলপমেন্ট শুরু করার আগে অ্যাপের এই ৪টি আচরণ ভালোভাবে বুঝে নিন:</p>
+    <h2><span class="tag tag-blue">Architecture</span> সিস্টেম কীভাবে কাজ করে (৪টি মূল নিয়ম)</h2>
+    <p>ইন্টিগ্রেশন সেটআপ করার আগে অ্যাপ ও সার্ভারের এই ৪টি স্মার্ট আচরণ ভালোভাবে বুঝে নিন:</p>
 
     <div class="grid-2">
       <div class="flow-box">
@@ -426,43 +426,53 @@
 
   <!-- STEP 1: CREDENTIALS TABLE -->
   <section class="card">
-    <h2><span class="tag tag-blue">Step 1</span> কাজ শেষে ডেভলপার অ্যাপ মালিককে কী কী দিবে?</h2>
-    <p>ইন্টিগ্রেশন শেষে নিচের তথ্যগুলো দিন — অ্যাপের <strong>Settings → নতুন প্রজেক্ট</strong>-এ বসালেই কানেক্ট ও ভেরিফাই হয়ে যাবে:</p>
+    <h2><span class="tag tag-blue">Step 1</span> অ্যাপে প্রজেক্ট যুক্ত করতে কী কী তথ্য বসাতে হবে?</h2>
+    <p>অ্যাপের <strong>Settings → নতুন প্রজেক্ট</strong>-এ গিয়ে নিচের ৪টি তথ্য সঠিকভাবে বসালেই আপনার সাইট কানেক্ট ও ভেরিফাই হয়ে যাবে:</p>
+
+    <div class="callout callout-info">
+      <strong>প্রজেক্ট নাম (Project Name) ঘরে কী দিবেন?</strong><br />
+      প্রথম ঘর <strong>প্রজেক্ট নাম (Project Name)</strong>-এ আপনার ওয়েবসাইট বা প্রজেক্টের নাম লিখুন (যেমন: <code class="inline">Project Name</code>)। প্রতিটি সাইটের পেমেন্ট ও <code class="inline">claimedBy</code> লগে এই নামটি দেখানো হয়, যাতে একাধিক প্রজেক্ট সহজে আলাদা করে চেনা যায়।
+    </div>
 
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>প্রোভাইডার</th>
-            <th>১. Database / API URL</th>
-            <th>২. API Key / Bearer Token</th>
-            <th>৩. Reader Key</th>
+            <th>১. প্রজেক্ট নাম (Project Name)</th>
+            <th>২. Database / API URL</th>
+            <th>৩. API Key / Bearer Token</th>
+            <th>৪. Reader Key</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>Firebase</strong></td>
+            <td>আপনার প্রজেক্টের নাম<br />(যেমন: <code class="inline">Project Name</code>)</td>
             <td>Realtime Database URL<br /><code class="inline">https://xxxx-default-rtdb.firebaseio.com</code></td>
             <td>দরকার নেই</td>
-            <td><strong>বাধ্যতামূলক</strong><br />RTDB-র <code class="inline">reader_settings/readerKey</code>-তে সেট করা গোপন Key</td>
+            <td><strong>বাধ্যতামূলক</strong><br />RTDB-র <code class="inline">reader_settings/readerKey</code>-তে সেট করা গোপন Key (যেমন: <code class="inline">MS-XXXXX-...</code>)</td>
           </tr>
           <tr>
             <td><strong>Supabase Edge (সর্বোচ্চ নিরাপদ)</strong></td>
+            <td>আপনার প্রজেক্টের নাম<br />(যেমন: <code class="inline">Project Name</code>)</td>
             <td>Supabase Project URL<br /><code class="inline">https://xxxx.supabase.co</code></td>
             <td><strong>বাধ্যতামূলক</strong><br />Supabase Anon Key (<code class="inline">eyJhbGci...</code>)</td>
-            <td><strong>বাধ্যতামূলক</strong><br />সার্ভারে SHA-256 হ্যাশ দিয়ে যাচাইকৃত <code class="inline">reader_key</code></td>
+            <td><strong>বাধ্যতামূলক</strong><br />সার্ভারে SHA-256 হ্যাশ দিয়ে যাচাইকৃত <code class="inline">reader_key</code> (যেমন: <code class="inline">MS-XXXXX-...</code>)</td>
           </tr>
           <tr>
             <td><strong>Supabase REST</strong></td>
+            <td>আপনার প্রজেক্টের নাম<br />(যেমন: <code class="inline">Project Name</code>)</td>
             <td>Supabase Project URL<br /><code class="inline">https://xxxx.supabase.co</code></td>
             <td><strong>বাধ্যতামূলক</strong><br />Supabase Anon / API Key (<code class="inline">eyJhbGci...</code>)</td>
-            <td><strong>বাধ্যতামূলক</strong><br /><code class="inline">reader_settings</code> + <code class="inline">verify_reader_key()</code> RPC Key</td>
+            <td><strong>বাধ্যতামূলক</strong><br /><code class="inline">reader_settings</code> + <code class="inline">verify_reader_key()</code> RPC Key (যেমন: <code class="inline">MS-XXXXX-...</code>)</td>
           </tr>
           <tr>
             <td><strong>Laravel / cPanel (PHP + MySQL)</strong></td>
+            <td>আপনার প্রজেক্টের নাম<br />(যেমন: <code class="inline">Project Name</code>)</td>
             <td>API Base URL অথবা Payments URL<br /><code class="inline">https://yoursite.com/api</code></td>
             <td><strong>API Bearer Token</strong> (ঐচ্ছিক — <code class="inline">Authorization: Bearer ...</code>)</td>
-            <td><strong>বাধ্যতামূলক</strong><br />সার্ভারে <code class="inline">x-reader-key</code> হেডার দিয়ে যাচাইকৃত গোপন Key</td>
+            <td><strong>বাধ্যতামূলক</strong><br />সার্ভারে <code class="inline">x-reader-key</code> হেডার দিয়ে যাচাইকৃত গোপন Key (যেমন: <code class="inline">MS-XXXXX-...</code>)</td>
           </tr>
         </tbody>
       </table>
@@ -485,12 +495,12 @@
       </div>
 
       <div class="flow-box">
-        <span class="tag tag-green">System 2: Bangla QR (2-Phase)</span>
-        <h3>TallyPay / Bank QR (TrxID ছাড়াই নাম্বার ম্যাচ)</h3>
+        <span class="tag tag-green">System 2: Universal Bangla QR &amp; Bank QR (2-Phase)</span>
+        <h3>যেকোনো ব্যাংক / Bangla QR / TallyPay (TrxID ছাড়াই)</h3>
         <ol>
-          <li>ক্রস-অ্যাপ QR পেমেন্টে TrxID ভিন্ন হয়, তাই ইউজারের কাছ থেকে <strong>TrxID নেওয়া লাগবে না</strong>।</li>
+          <li>এই QR ও SMS শনাক্তকরণ সিস্টেমটি সরাসরি <strong>অ্যাপের ভেতরেই</strong> কাজ করে — মেসেজে <code class="inline">tallykhata</code> লেখা না থাকলেও যেকোনো ব্যাংক (City, BRAC, Islami Bank, DBBL, EBL ইত্যাদি), NPSB বা MFS অ্যাপের <strong>Bangla QR</strong> পেমেন্ট স্বয়ংক্রিয়ভাবে ভেরিফাই হবে।</li>
           <li>ইউজার শুধু তার <strong>১১ ডিজিট মোবাইল নাম্বার</strong> (<code class="inline">01700000000</code>) দিবে (ঐচ্ছিকভাবে <code class="inline">amount</code> দেওয়া যায়)।</li>
-          <li>অ্যাপ SMS-এর মাস্কড নাম্বার (<code class="inline">017***0000</code>)-এর প্রথম ৩ ও শেষ ৪ ডিজিট মিলিয়ে <code class="inline">amount</code>, <code class="inline">trxId</code> ও <code class="inline">used: false</code> ফেরত দিয়ে <strong>CHECKING / PENDING</strong> রাখবে।</li>
+          <li>অ্যাপ SMS-এর মাস্কড নাম্বার (<code class="inline">017***0000</code>)-এর প্রথম ৩ ও শেষ ৪ ডিজিট (অথবা নাম্বার না থাকলে নির্ধারিত <code class="inline">amount</code> / <code class="inline">TrxID</code>) মিলিয়ে <code class="inline">amount</code>, <code class="inline">trxId</code> ও <code class="inline">used: false</code> ফেরত দিয়ে <strong>CHECKING / PENDING</strong> রাখবে।</li>
           <li>ওয়েবসাইট টাকা যোগ করে <code class="inline">used: true</code> পাঠালেই অ্যাপ <strong>ACCEPTED ✓</strong> করে লক করবে; পরেরবার আবার একই নাম্বারে পেমেন্ট করলে নতুন অব্যবহৃত মেসেজ থাকলেই তবে অ্যাপ্রুভ হবে।</li>
         </ol>
       </div>
@@ -530,7 +540,7 @@
   "reader_status": {
     "YOUR_READER_KEY": {
       "readerKey": "YOUR_READER_KEY",
-      "projectName": "My Site",
+      "projectName": "Project Name",
       "online": true,
       "lastSeen": 1765000000000
     }
@@ -570,13 +580,13 @@
   "amount": 100.5,
   "sender": "017***0000",
   "senderLast4": "0000",
-  "method": "tallykhata",
+  "method": "banglaqr", // বা tallykhata / bank / bkash / nagad (অ্যাপ থেকেই অটো আসবে)
   "simSlot": 2,
   "readerKey": "YOUR_READER_KEY",
   "status": "verified",
   "found": true,
   "used": false,
-  "claimedBy": "My Site",
+  "claimedBy": "Project Name",
   "checkedAt": 1765000005000
 }</pre>
     </div>
@@ -770,7 +780,7 @@ create table if not exists reader_settings (
 
 -- আপনার অ্যাডমিন প্যানেলের গোপন Reader Key এখানে সেট করুন:
 insert into reader_settings (reader_key, site_name)
-values ('YOUR_READER_KEY', 'My Site')
+values ('YOUR_READER_KEY', 'Project Name')
 on conflict (reader_key) do nothing;
 
 -- ৪. RLS চালু ও পাবলিকের জন্য Key টেবিল সম্পূর্ণ লক:
